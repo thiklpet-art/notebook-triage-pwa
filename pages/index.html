@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="NB Triage">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <title>Notebook Mobile Triage (PWA)</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --surface: #151f32;
+      --surface-2: #1c2942;
+      --border: #2c3e5e;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --ok-bg: rgba(34, 197, 94, 0.16);
+      --ref: #f59e0b;
+      --ref-bg: rgba(245, 158, 11, 0.16);
+      --skip: #f43f5e;
+      --skip-bg: rgba(244, 63, 94, 0.16);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.16);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.45;
+      min-height: 100%;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 18, 32, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(0.75rem + env(safe-area-inset-top)) 1rem 0.75rem;
+    }
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    h1 { margin: 0; font-size: 1.1rem; font-weight: 700; }
+    .subtitle { font-size: 0.78rem; color: var(--muted); margin-top: 0.15rem; }
+
+    .loader-bar {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .file-btn {
+      flex: 1;
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      background: var(--surface-2);
+      border: 1px dashed var(--accent);
+      border-radius: 11px;
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 0.5rem 0.85rem;
+      cursor: pointer;
+      text-align: center;
+    }
+    .file-btn input { display: none; }
+
+    .filters {
+      display: flex;
+      gap: 0.45rem;
+      overflow-x: auto;
+      padding: 0.7rem 0 0.15rem;
+      scrollbar-width: none;
+    }
+    .filters::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto;
+      min-height: 38px;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
+    }
+
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 0.9rem 0.9rem calc(6.8rem + env(safe-area-inset-bottom));
+      display: grid;
+      gap: 0.9rem;
+    }
+
+    .info-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.75rem 0.9rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .info-banner strong { color: var(--text); }
+
+    .policy-banner {
+      background: var(--danger-bg);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      border-radius: 12px;
+      padding: 0.75rem 0.9rem;
+      font-size: 0.82rem;
+      color: #fecaca;
+    }
+    .policy-banner strong { color: #fca5a5; }
+
+    .toast {
+      display: none;
+      padding: 0.75rem 0.9rem;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      background: var(--surface-2);
+      border: 1px solid var(--accent);
+      color: #bae6fd;
+    }
+    .toast.visible { display: block; }
+    .toast.err { border-color: var(--danger); background: var(--danger-bg); color: #fecaca; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.95rem;
+      display: grid;
+      gap: 0.65rem;
+    }
+    .card.decided-approve { border-color: var(--ok); }
+    .card.decided-ref_only { border-color: var(--ref); }
+    .card.decided-skip { border-color: var(--skip); opacity: 0.82; }
+    .card.is-blocked { border-color: var(--danger); background: rgba(239, 68, 68, 0.08); }
+
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+    .badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.18rem 0.5rem;
+      border-radius: 6px;
+    }
+    .b-conditional { background: var(--ref-bg); color: var(--ref); }
+    .b-import { background: var(--ok-bg); color: var(--ok); }
+    .b-drop, .b-overlap { background: rgba(148, 163, 184, 0.16); color: var(--muted); }
+    .b-skipped_duplicate { background: rgba(56, 189, 248, 0.16); color: var(--accent); }
+    .b-blocked_privacy { background: var(--danger-bg); color: #fca5a5; }
+    .b-policy { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+
+    .card-title { font-size: 1rem; font-weight: 700; margin: 0; word-break: break-word; }
+    .card-title a { color: var(--text); text-decoration: none; }
+    .meta { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); }
+    .reason { font-size: 0.86rem; color: #cbd5e1; margin: 0; }
+
+    label.field-label {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+    select, input[type="text"] {
+      width: 100%;
+      min-height: 44px;
+      padding: 0.55rem 0.7rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      margin-top: 0.15rem;
+    }
+    .touch-btn {
+      min-height: 50px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.4rem;
+    }
+    .touch-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .btn-approve.selected { background: var(--ok); color: #052e16; border-color: var(--ok); }
+    .btn-ref.selected { background: var(--ref); color: #451a03; border-color: var(--ref); }
+    .btn-skip.selected { background: var(--skip); color: #fff; border-color: var(--skip); }
+
+    .empty-state {
+      text-align: center;
+      padding: 1.8rem 1rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      font-size: 0.9rem;
+    }
+    .empty-state ol {
+      text-align: left;
+      margin: 0.85rem auto 0;
+      max-width: 440px;
+      padding-left: 1.2rem;
+    }
+    .empty-state li { margin-bottom: 0.35rem; }
+
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: rgba(11, 18, 32, 0.97);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      padding: 0.7rem 0.9rem calc(0.7rem + env(safe-area-inset-bottom));
+    }
+    .bottom-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .summary-pill {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .cta-primary {
+      flex: 1;
+      min-height: 48px;
+      border: none;
+      border-radius: 11px;
+      background: var(--accent);
+      color: #082f49;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      padding: 0.5rem 0.8rem;
+    }
+    .cta-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+    .cta-secondary {
+      min-height: 48px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      padding: 0.5rem 0.75rem;
+    }
+    .cta-secondary:disabled { opacity: 0.4; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-row">
+      <div>
+        <h1>Notebook Mobile Triage</h1>
+        <div class="subtitle" id="reportSubtitle">GitHub Pages PWA · 100 % lokal im Browser</div>
+      </div>
+      <span class="badge b-policy" id="progressPill">Cond: 0/0</span>
+    </div>
+
+    <div class="loader-bar">
+      <label class="file-btn">
+        <span>mobile_triage_*.json aus Google Drive öffnen</span>
+        <input id="fileInput" type="file" accept=".json,application/json">
+      </label>
+    </div>
+
+    <nav class="filters" aria-label="Filter">
+      <button class="chip active" data-filter="conditional" type="button">Conditional</button>
+      <button class="chip" data-filter="open" type="button">Offen</button>
+      <button class="chip" data-filter="import" type="button">Import</button>
+      <button class="chip" data-filter="decided" type="button">Entschieden</button>
+      <button class="chip" data-filter="all" type="button">Alle</button>
+    </nav>
+  </header>
+
+  <main>
+    <div class="info-banner">
+      <strong>Datenschutz-Architektur:</strong> Diese PWA auf GitHub Pages enthält <em>keinerlei</em> persönliche Daten oder Notebook-IDs. Deine JSON-Dateien bleiben privat in deinem Google Drive und werden ausschließlich lokal im Browser verarbeitet.
+    </div>
+
+    <div class="policy-banner">
+      <strong>Policy-Gate:</strong> Gesperrte Schul-/Prüfungs-/Schülerdaten-Notebooks sind blockiert. Notebooks mit <code>conditional_ref</code> erlauben ausschließlich <strong>Ref Only</strong> (kein Auto-Import).
+    </div>
+
+    <div id="toast" class="toast" role="status"></div>
+    <section id="cardList" aria-live="polite">
+      <div class="empty-state">
+        <div><strong>Bereit für die Triage unterwegs (iOS &amp; Android)</strong></div>
+        <ol>
+          <li>Oben auf <strong>„mobile_triage_*.json aus Google Drive öffnen“</strong> tippen (iOS: <em>Dateien → Google Drive</em>, Android: <em>Drive</em>).</li>
+          <li>Kandidaten per Touch mit <strong>✓ Approve</strong>, <strong>↗ Ref Only</strong> oder <strong>✕ Skip</strong> entscheiden.</li>
+          <li>Unten auf <strong>„In Drive sichern / Teilen“</strong> tippen und <code>mobile_decisions.json</code> im Ordner <code>Gemini-Notebook-Triage</code> speichern.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bottom-bar">
+    <div class="bottom-inner">
+      <span class="summary-pill" id="decisionSummary">0 Entsch.</span>
+      <button id="btnCopy" class="cta-secondary" type="button" disabled>Kopieren</button>
+      <button id="btnSave" class="cta-primary" type="button" disabled>In Drive sichern / Teilen</button>
+    </div>
+  </footer>
+
+  <script>
+    let triageData = null;
+    let activeFilter = "conditional";
+    let decisions = {};
+
+    function esc(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(msg, isErr = false) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "toast visible" + (isErr ? " err" : "");
+    }
+
+    function storageKey() {
+      return "gh_pages_mobile_triage::" + ((triageData && triageData.report_file) || "default");
+    }
+
+    function saveDraft() {
+      try { localStorage.setItem(storageKey(), JSON.stringify(decisions)); } catch (_) {}
+    }
+
+    function loadDraft() {
+      try {
+        const raw = localStorage.getItem(storageKey());
+        decisions = raw ? JSON.parse(raw) : {};
+      } catch (_) {
+        decisions = {};
+      }
+    }
+
+    function getNotebookOptions() {
+      return (triageData && Array.isArray(triageData.notebook_options)) ? triageData.notebook_options : [];
+    }
+
+    function isConditionalRefNotebook(nbId) {
+      const opt = getNotebookOptions().find((o) => o.id === nbId);
+      return Boolean(opt && opt.allow_auto_import === false);
+    }
+
+    function buildExportArray() {
+      return Object.values(decisions).map((d) => {
+        const out = { canonical_id: d.canonical_id, action: d.action };
+        if (d.target_notebook) out.target_notebook = d.target_notebook;
+        if (d.note && d.note.trim()) out.note = d.note.trim();
+        return out;
+      });
+    }
+
+    function updateFooter() {
+      const arr = buildExportArray();
+      const a = arr.filter((d) => d.action === "approve").length;
+      const r = arr.filter((d) => d.action === "ref_only").length;
+      const s = arr.filter((d) => d.action === "skip").length;
+
+      document.getElementById("decisionSummary").textContent = `${arr.length} (${a}✓ ${r}↗ ${s}✕)`;
+      document.getElementById("btnSave").disabled = arr.length === 0;
+      document.getElementById("btnCopy").disabled = arr.length === 0;
+
+      const totalCond = triageData ? (triageData.items || []).filter((i) => i.status === "conditional").length : 0;
+      const decidedCond = triageData
+        ? (triageData.items || []).filter((i) => i.status === "conditional" && decisions[i.canonical_id]).length
+        : 0;
+      document.getElementById("progressPill").textContent = `Cond: ${decidedCond}/${totalCond}`;
+    }
+
+    function setDecision(cid, action, defaultNb) {
+      const existing = decisions[cid] || { canonical_id: cid, target_notebook: defaultNb || null, note: "" };
+      if (existing.action === action) {
+        delete decisions[cid];
+      } else {
+        const chosenNb = existing.target_notebook || defaultNb || null;
+        if (action === "approve" && isConditionalRefNotebook(chosenNb)) {
+          showToast("conditional_ref-Notebooks erlauben nur 'Ref Only' (kein Auto-Import).", true);
+          return;
+        }
+        decisions[cid] = {
+          canonical_id: cid,
+          action,
+          target_notebook: chosenNb,
+          note: existing.note || "",
+        };
+      }
+      saveDraft();
+      render();
+    }
+
+    function updateField(cid, field, value, defaultNb) {
+      const existing = decisions[cid] || { canonical_id: cid, action: null, target_notebook: defaultNb || null, note: "" };
+      existing[field] = value || null;
+      if (field === "target_notebook" && existing.action === "approve" && isConditionalRefNotebook(value)) {
+        existing.action = "ref_only";
+        showToast("Ziel ist conditional_ref → automatisch auf 'Ref Only' umgestellt.");
+      }
+      if (existing.action) {
+        decisions[cid] = existing;
+        saveDraft();
+      }
+      render();
+    }
+
+    function filterItems(items) {
+      if (activeFilter === "conditional") return items.filter((i) => i.status === "conditional");
+      if (activeFilter === "import") return items.filter((i) => i.status === "import");
+      if (activeFilter === "open") return items.filter((i) => (i.status === "conditional" || i.status === "import") && !decisions[i.canonical_id]);
+      if (activeFilter === "decided") return items.filter((i) => Boolean(decisions[i.canonical_id]));
+      return items;
+    }
+
+    function render() {
+      updateFooter();
+      const container = document.getElementById("cardList");
+      if (!triageData || !Array.isArray(triageData.items)) return;
+
+      document.getElementById("reportSubtitle").textContent =
+        `${triageData.report_file || "Mobile-Queue"} · ${triageData.items.length} Einträge`;
+
+      const filtered = filterItems(triageData.items);
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty-state">Keine Einträge im Filter „${esc(activeFilter)}“.</div>`;
+        return;
+      }
+
+      const nbOptions = getNotebookOptions();
+      container.innerHTML = filtered.map((item) => {
+        const cid = item.canonical_id;
+        const dec = decisions[cid];
+        const isBlocked = item.status === "blocked_privacy" || item.policy_hint === "blocked";
+        const selectedNb = (dec && dec.target_notebook) || item.suggested_notebook || "";
+        const approveDisabled = isBlocked || isConditionalRefNotebook(selectedNb);
+
+        const cardClass = isBlocked
+          ? "card is-blocked"
+          : (dec ? `card decided-${dec.action}` : "card");
+
+        const titleHtml = item.url
+          ? `<a href="${esc(item.url)}" target="_blank" rel="noreferrer">${esc(item.title)} ↗</a>`
+          : esc(item.title);
+
+        const optionsHtml = [`<option value="">— Ziel-Notebook wählen —</option>`].concat(
+          nbOptions.map((o) => {
+            const tag = o.allow_auto_import === false ? " [Nur Querverweis]" : "";
+            return `<option value="${esc(o.id)}" ${o.id === selectedNb ? "selected" : ""}>${esc(o.title)}${tag}</option>`;
+          })
+        ).join("");
+
+        return `
+          <article class="${cardClass}" data-cid="${esc(cid)}">
+            <div class="card-head">
+              <span class="badge b-${esc(item.status)}">${esc(item.status)}</span>
+              <span class="badge b-policy">${esc(item.policy_hint || "review")}</span>
+            </div>
+            <h2 class="card-title">${titleHtml}</h2>
+            <div class="meta">${esc(cid)}</div>
+            <p class="reason">${esc(item.reason)}</p>
+            ${isBlocked ? `<div class="meta" style="color:#fca5a5;">Gesperrt durch Privacy-Gate (keine Aktion möglich).</div>` : `
+              <div>
+                <label class="field-label">Ziel-Notebook / Querverweis</label>
+                <select class="nb-select" data-cid="${esc(cid)}" data-default-nb="${esc(item.suggested_notebook || "")}">
+                  ${optionsHtml}
+                </select>
+              </div>
+              <div>
+                <label class="field-label">Kurze Notiz (optional)</label>
+                <input class="note-input" type="text" placeholder="z. B. Grund oder Hinweis"
+                  data-cid="${esc(cid)}" data-default-nb="${esc(item.suggested_notebook || "")}"
+                  value="${esc((dec && dec.note) || "")}">
+              </div>
+              <div class="actions">
+                <button type="button" class="touch-btn btn-approve ${dec && dec.action === "approve" ? "selected" : ""}"
+                  data-action="approve" data-cid="${esc(cid)}" data-default-nb="${esc(selectedNb)}" ${approveDisabled ? "disabled" : ""}>
+                  ✓ Approve
+                </button>
+                <button type="button" class="touch-btn btn-ref ${dec && dec.action === "ref_only" ? "selected" : ""}"
+                  data-action="ref_only" data-cid="${esc(cid)}" data-default-nb="${esc(selectedNb)}">
+                  ↗ Ref Only
+                </button>
+                <button type="button" class="touch-btn btn-skip ${dec && dec.action === "skip" ? "selected" : ""}"
+                  data-action="skip" data-cid="${esc(cid)}" data-default-nb="${esc(selectedNb)}">
+                  ✕ Skip
+                </button>
+              </div>
+            `}
+          </article>
+        `;
+      }).join("");
+
+      container.querySelectorAll(".touch-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const cid = btn.dataset.cid;
+          const card = btn.closest(".card");
+          const sel = card ? card.querySelector(".nb-select") : null;
+          const noteEl = card ? card.querySelector(".note-input") : null;
+          const nbVal = sel ? sel.value : btn.dataset.defaultNb;
+          if (!decisions[cid]) {
+            decisions[cid] = { canonical_id: cid, action: null, target_notebook: nbVal || null, note: noteEl ? noteEl.value : "" };
+          } else {
+            decisions[cid].target_notebook = nbVal || null;
+            decisions[cid].note = noteEl ? noteEl.value : "";
+          }
+          setDecision(cid, btn.dataset.action, nbVal);
+        });
+      });
+
+      container.querySelectorAll(".nb-select").forEach((sel) => {
+        sel.addEventListener("change", () => updateField(sel.dataset.cid, "target_notebook", sel.value, sel.dataset.defaultNb));
+      });
+      container.querySelectorAll(".note-input").forEach((inp) => {
+        inp.addEventListener("change", () => updateField(inp.dataset.cid, "note", inp.value, inp.dataset.defaultNb));
+      });
+    }
+
+    function downloadFallback(jsonText) {
+      const blob = new Blob([jsonText], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "mobile_decisions.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("mobile_decisions.json heruntergeladen → in Google Drive (Gemini-Notebook-Triage) speichern.");
+    }
+
+    document.getElementById("fileInput").addEventListener("change", (ev) => {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ""));
+          if (!parsed || !Array.isArray(parsed.items)) {
+            showToast("Ungültige mobile_triage_*.json (items[] fehlt).", true);
+            return;
+          }
+          triageData = parsed;
+          loadDraft();
+          render();
+          showToast(`Geladen: ${parsed.report_file || file.name} (${parsed.items.length} Einträge)`);
+        } catch (err) {
+          showToast("JSON konnte nicht gelesen werden: " + err.message, true);
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    });
+
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        activeFilter = chip.dataset.filter;
+        render();
+      });
+    });
+
+    // iOS & Android: Web Share API (direkt "In Google Drive speichern"), sonst Download-Fallback
+    document.getElementById("btnSave").addEventListener("click", async () => {
+      const jsonText = JSON.stringify(buildExportArray(), null, 2) + "\n";
+      const file = new File([jsonText], "mobile_decisions.json", { type: "application/json" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            title: "mobile_decisions.json",
+            text: "Triage-Entscheidungen für Gemini Notebooks",
+            files: [file],
+          });
+          showToast("Geteilt! Zu Hause mit mobile-sync.cmd pull übernehmen.");
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      downloadFallback(jsonText);
+    });
+
+    document.getElementById("btnCopy").addEventListener("click", async () => {
+      const jsonText = JSON.stringify(buildExportArray(), null, 2) + "\n";
+      try {
+        await navigator.clipboard.writeText(jsonText);
+        showToast("mobile_decisions.json in die Zwischenablage kopiert.");
+      } catch (_) {
+        showToast("Zwischenablage nicht verfügbar – nutze 'In Drive sichern / Teilen'.", true);
+      }
+    });
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>
