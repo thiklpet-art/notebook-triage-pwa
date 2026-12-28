@@ -206,7 +206,7 @@
       color: var(--muted);
       margin-bottom: 0.25rem;
     }
-    select, input[type="text"] {
+    select, input[type="text"], textarea {
       width: 100%;
       min-height: 44px;
       padding: 0.55rem 0.7rem;
@@ -216,6 +216,11 @@
       color: var(--text);
       font-size: 0.9rem;
       font-family: inherit;
+    }
+    textarea {
+      min-height: 140px;
+      resize: vertical;
+      line-height: 1.45;
     }
 
     .actions {
@@ -427,6 +432,7 @@
       <button class="chip" data-filter="open" type="button">Offen</button>
       <button class="chip" data-filter="import" type="button">Import</button>
       <button class="chip chip-import-ready" data-filter="mobile_export" id="chipMobileExport" type="button">Notebook-Import (0)</button>
+      <button class="chip" data-filter="paste_links" type="button">+ Links</button>
       <button class="chip" data-filter="decided" type="button">Entschieden</button>
       <button class="chip" data-filter="all" type="button">Alle</button>
     </nav>
@@ -513,8 +519,28 @@
       }
     }
 
+    const OPTIONS_STORAGE_KEY = "gh_pages_mobile_notebook_options_v1";
+
+    function loadCachedNotebookOptions() {
+      try {
+        const raw = localStorage.getItem(OPTIONS_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveCachedNotebookOptions(opts) {
+      if (!Array.isArray(opts) || !opts.length) return;
+      try { localStorage.setItem(OPTIONS_STORAGE_KEY, JSON.stringify(opts)); } catch (_) {}
+    }
+
     function getNotebookOptions() {
-      return (triageData && Array.isArray(triageData.notebook_options)) ? triageData.notebook_options : [];
+      if (triageData && Array.isArray(triageData.notebook_options) && triageData.notebook_options.length) {
+        return triageData.notebook_options;
+      }
+      return loadCachedNotebookOptions();
     }
 
     function getNotebookOption(nbId) {
@@ -808,9 +834,131 @@
       return items;
     }
 
+    function extractYouTubeEntriesFromText(rawText) {
+      const lines = String(rawText || "").split(/\r?\n/);
+      const found = [];
+      const seen = new Set();
+      const urlPattern = /(?:https?:\/\/)?(?:www\.|m\.|music\.)?(?:youtube\.com\/(?:watch\?[^\s]*v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})(?=[^A-Za-z0-9_-]|$)|yt:([A-Za-z0-9_-]{11})(?=[^A-Za-z0-9_-]|$)/gi;
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed) continue;
+        let match;
+        urlPattern.lastIndex = 0;
+        while ((match = urlPattern.exec(trimmed)) !== null) {
+          const vid = match[1] || match[2];
+          if (!vid || seen.has(vid)) continue;
+          seen.add(vid);
+          const cid = "yt:" + vid;
+          const url = "https://www.youtube.com/watch?v=" + vid;
+          let title = trimmed
+            .replace(match[0], "")
+            .replace(/[|\-–—•]+/g, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+          if (!title || title.length < 3 || /^https?:\/\//i.test(title)) {
+            title = "YouTube Video (" + vid + ")";
+          }
+          found.push({
+            canonical_id: cid,
+            title,
+            url,
+            status: "conditional",
+            suggested_notebook: null,
+            reason: "Mobil über '+ Links' eingefügt – bitte Ziel-Notebook wählen und entscheiden.",
+            policy_hint: "conditional_review",
+          });
+        }
+      }
+      return found;
+    }
+
+    function renderPasteLinksView(container) {
+      const hasOpts = getNotebookOptions().length > 0;
+      container.innerHTML = `
+        <section class="card">
+          <h2 class="card-title">YouTube-Links oder Playlist-Text einfügen</h2>
+          <p class="reason">
+            Füge beliebig viele YouTube-URLs (eine pro Zeile, <code>Titel | URL</code> oder kopierten Text) ein. Alle 11-stelligen Video-IDs werden automatisch erkannt, dedupliziert und als <strong>Conditional</strong>-Karten angelegt.
+          </p>
+          ${!hasOpts ? `
+            <div class="info-banner">
+              <strong>Tipp:</strong> Lade einmalig eine <code>mobile_triage_*.json</code> aus Google Drive, damit deine privaten Ziel-Notebooks lokal auf diesem Gerät für künftige „+ Links“-Sitzungen gemerkt werden.
+            </div>
+          ` : ""}
+          <div>
+            <label class="field-label" for="pasteArea">Links / Text</label>
+            <textarea id="pasteArea" placeholder="https://www.youtube.com/watch?v=...\nhttps://youtu.be/...\nOptional: Mein Titel | https://youtu.be/..."></textarea>
+          </div>
+          <div class="nb-group-actions">
+            <button type="button" id="btnPasteClipboard" class="btn-accent-soft">Aus Zwischenablage</button>
+            <button type="button" id="btnImportPasted" class="btn-ok-soft">Links übernehmen</button>
+          </div>
+        </section>
+      `;
+
+      document.getElementById("btnPasteClipboard").addEventListener("click", async () => {
+        try {
+          const clip = await navigator.clipboard.readText();
+          const area = document.getElementById("pasteArea");
+          if (area && clip) {
+            area.value = area.value ? (area.value + "\n" + clip) : clip;
+            showToast("Text aus Zwischenablage eingefügt.");
+          }
+        } catch (_) {
+          showToast("Zwischenablage-Zugriff blockiert – bitte direkt ins Textfeld tippen & einfügen.", true);
+        }
+      });
+
+      document.getElementById("btnImportPasted").addEventListener("click", () => {
+        const area = document.getElementById("pasteArea");
+        const parsed = extractYouTubeEntriesFromText(area ? area.value : "");
+        if (!parsed.length) {
+          showToast("Keine gültigen 11-stelligen YouTube-Links erkannt.", true);
+          return;
+        }
+        const today = new Date().toISOString().slice(0, 10);
+        if (!triageData || !Array.isArray(triageData.items)) {
+          triageData = {
+            schema_version: 1,
+            report_file: `triage_${today}.md`,
+            report_date: today,
+            notebook_options: loadCachedNotebookOptions(),
+            items: [],
+          };
+          loadDraft();
+        }
+        const existingIds = new Set(triageData.items.map((i) => i.canonical_id));
+        let added = 0;
+        let dupes = 0;
+        parsed.forEach((entry) => {
+          if (existingIds.has(entry.canonical_id)) {
+            dupes += 1;
+          } else {
+            triageData.items.unshift(entry);
+            existingIds.add(entry.canonical_id);
+            added += 1;
+          }
+        });
+
+        activeFilter = "conditional";
+        document.querySelectorAll(".chip").forEach((c) => {
+          c.classList.toggle("active", c.dataset.filter === "conditional");
+        });
+        render();
+        showToast(`${added} neue(r) Link(s) hinzugefügt` + (dupes ? ` (${dupes} Duplikat(e) übersprungen).` : "."));
+      });
+    }
+
     function render() {
       updateFooter();
       const container = document.getElementById("cardList");
+
+      if (activeFilter === "paste_links") {
+        renderPasteLinksView(container);
+        return;
+      }
+
       if (!triageData || !Array.isArray(triageData.items)) return;
 
       document.getElementById("reportSubtitle").textContent =
@@ -941,6 +1089,7 @@
             return;
           }
           triageData = parsed;
+          saveCachedNotebookOptions(parsed.notebook_options);
           loadDraft();
           render();
           showToast(`Geladen: ${parsed.report_file || file.name} (${parsed.items.length} Einträge)`);
