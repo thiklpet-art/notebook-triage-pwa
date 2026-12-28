@@ -432,7 +432,7 @@
       <button class="chip" data-filter="open" type="button">Offen</button>
       <button class="chip" data-filter="import" type="button">Import</button>
       <button class="chip chip-import-ready" data-filter="mobile_export" id="chipMobileExport" type="button">Notebook-Import (0)</button>
-      <button class="chip" data-filter="paste_links" type="button">+ Links</button>
+      <button class="chip" data-filter="paste_links" type="button">+ Playlist / Links</button>
       <button class="chip" data-filter="decided" type="button">Entschieden</button>
       <button class="chip" data-filter="all" type="button">Alle</button>
     </nav>
@@ -519,26 +519,63 @@
       }
     }
 
-    const OPTIONS_STORAGE_KEY = "gh_pages_mobile_notebook_options_v1";
+    const OPTIONS_STORAGE_KEY = "gh_pages_mobile_notebook_options_v2";
+    const BRIDGE_STORAGE_KEY = "gh_pages_mobile_bridge_v1";
+
+    function loadBridgeConfig() {
+      try {
+        const raw = localStorage.getItem(BRIDGE_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return {
+          url: typeof parsed.url === "string" ? parsed.url.trim() : "",
+          token: typeof parsed.token === "string" ? parsed.token.trim() : "",
+          playlist: typeof parsed.playlist === "string" ? parsed.playlist.trim() : "",
+        };
+      } catch (_) {
+        return { url: "", token: "", playlist: "" };
+      }
+    }
+
+    function saveBridgeConfig(cfg) {
+      try {
+        localStorage.setItem(BRIDGE_STORAGE_KEY, JSON.stringify({
+          url: String(cfg.url || "").trim(),
+          token: String(cfg.token || "").trim(),
+          playlist: String(cfg.playlist || "").trim(),
+        }));
+      } catch (_) {}
+    }
+
+    function sanitizePrivateNotebookOptions(opts) {
+      if (!Array.isArray(opts)) return [];
+      return opts.filter((o) => {
+        if (!o || !o.id || !o.title) return false;
+        if (o.allow_auto_import !== true || o.policy === "blocked" || o.policy === "conditional_ref") return false;
+        const t = String(o.title).trim();
+        // Strikt keine Klassen- oder Schul-Notebooks im mobilen Auswahlmenü anzeigen
+        if (/^\[\s*(kl\.|schule)\b/i.test(t)) return false;
+        return true;
+      });
+    }
 
     function loadCachedNotebookOptions() {
       try {
         const raw = localStorage.getItem(OPTIONS_STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
+        return sanitizePrivateNotebookOptions(raw ? JSON.parse(raw) : []);
       } catch (_) {
         return [];
       }
     }
 
     function saveCachedNotebookOptions(opts) {
-      if (!Array.isArray(opts) || !opts.length) return;
-      try { localStorage.setItem(OPTIONS_STORAGE_KEY, JSON.stringify(opts)); } catch (_) {}
+      const clean = sanitizePrivateNotebookOptions(opts);
+      if (!clean.length) return;
+      try { localStorage.setItem(OPTIONS_STORAGE_KEY, JSON.stringify(clean)); } catch (_) {}
     }
 
     function getNotebookOptions() {
       if (triageData && Array.isArray(triageData.notebook_options) && triageData.notebook_options.length) {
-        return triageData.notebook_options;
+        return sanitizePrivateNotebookOptions(triageData.notebook_options);
       }
       return loadCachedNotebookOptions();
     }
@@ -875,15 +912,51 @@
 
     function renderPasteLinksView(container) {
       const hasOpts = getNotebookOptions().length > 0;
+      const bridge = loadBridgeConfig();
+      const bridgeConfigured = Boolean(bridge.url && bridge.token);
+
       container.innerHTML = `
         <section class="card">
-          <h2 class="card-title">YouTube-Links oder Playlist-Text einfügen</h2>
+          <h2 class="card-title">1. Ganze YouTube-Playlist direkt abrufen (Apps-Script-Bridge)</h2>
           <p class="reason">
-            Füge beliebig viele YouTube-URLs (eine pro Zeile, <code>Titel | URL</code> oder kopierten Text) ein. Alle 11-stelligen Video-IDs werden automatisch erkannt, dedupliziert und als <strong>Conditional</strong>-Karten angelegt.
+            Verarbeite eine komplette YouTube-Playlist direkt vom Handy (auch wenn der PC aus ist) über dein eigenes privates Google Apps Script.
+          </p>
+          <div>
+            <label class="field-label" for="playlistInput">YouTube-Playlist-URL oder list=-ID (leer = Standard-Playlist im Script)</label>
+            <input id="playlistInput" type="text" placeholder="https://www.youtube.com/playlist?list=..." value="${esc(bridge.playlist)}">
+          </div>
+          <button type="button" id="btnFetchPlaylist" class="btn-ok-soft" style="width:100%;">
+            ${bridgeConfigured ? "Playlist jetzt abrufen &amp; triagieren" : "Playlist abrufen (Bridge unten konfigurieren)"}
+          </button>
+
+          <details ${bridgeConfigured ? "" : "open"} style="margin-top:0.35rem;">
+            <summary style="cursor:pointer;font-size:0.84rem;color:var(--accent);font-weight:700;">
+              Playlist-Bridge einrichten (nur lokal auf diesem Handy gespeichert)
+            </summary>
+            <div style="display:grid;gap:0.55rem;margin-top:0.65rem;">
+              <div>
+                <label class="field-label" for="bridgeUrlInput">Apps-Script Web-App-URL</label>
+                <input id="bridgeUrlInput" type="text" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(bridge.url)}">
+              </div>
+              <div>
+                <label class="field-label" for="bridgeTokenInput">Privates Bridge-Token (BRIDGE_TOKEN)</label>
+                <input id="bridgeTokenInput" type="text" placeholder="Dein eigenes Token aus den Skripteigenschaften" value="${esc(bridge.token)}">
+              </div>
+              <button type="button" id="btnSaveBridge" class="btn-accent-soft" style="width:100%;">
+                Bridge-Daten auf diesem Gerät speichern
+              </button>
+            </div>
+          </details>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">2. Einzelne YouTube-Links oder Text einfügen</h2>
+          <p class="reason">
+            Alternativ füge eine oder mehrere Video-URLs (eine pro Zeile, <code>Titel | URL</code> oder kopierten Text) ein. Alle 11-stelligen Video-IDs werden dedupliziert und als <strong>Conditional</strong>-Karten angelegt.
           </p>
           ${!hasOpts ? `
             <div class="info-banner">
-              <strong>Tipp:</strong> Lade einmalig eine <code>mobile_triage_*.json</code> aus Google Drive, damit deine privaten Ziel-Notebooks lokal auf diesem Gerät für künftige „+ Links“-Sitzungen gemerkt werden.
+              <strong>Tipp:</strong> Lade einmalig eine <code>mobile_triage_*.json</code> aus Google Drive (oder rufe oben die Playlist ab), damit deine privaten Ziel-Notebooks lokal auf diesem Gerät gemerkt werden.
             </div>
           ` : ""}
           <div>
@@ -896,6 +969,48 @@
           </div>
         </section>
       `;
+
+      document.getElementById("btnSaveBridge").addEventListener("click", () => {
+        const url = document.getElementById("bridgeUrlInput").value.trim();
+        const token = document.getElementById("bridgeTokenInput").value.trim();
+        const playlist = document.getElementById("playlistInput").value.trim();
+        saveBridgeConfig({ url, token, playlist });
+        showToast("Playlist-Bridge lokal auf diesem Gerät gespeichert.");
+        render();
+      });
+
+      document.getElementById("btnFetchPlaylist").addEventListener("click", async () => {
+        const url = (document.getElementById("bridgeUrlInput").value || "").trim();
+        const token = (document.getElementById("bridgeTokenInput").value || "").trim();
+        const playlist = (document.getElementById("playlistInput").value || "").trim();
+        if (!url || !token) {
+          showToast("Bitte zuerst Apps-Script Web-App-URL und Bridge-Token eintragen.", true);
+          return;
+        }
+        saveBridgeConfig({ url, token, playlist });
+        showToast("Playlist wird über deine Google-Apps-Script-Bridge abgerufen...");
+        try {
+          const qs = new URLSearchParams({ token });
+          if (playlist) qs.set("playlist", playlist);
+          const sep = url.includes("?") ? "&" : "?";
+          const resp = await fetch(url + sep + qs.toString(), { method: "GET" });
+          const data = await resp.json();
+          if (!resp.ok || data.error || !Array.isArray(data.items)) {
+            throw new Error(data.error || ("HTTP " + resp.status));
+          }
+          triageData = data;
+          saveCachedNotebookOptions(data.notebook_options);
+          loadDraft();
+          activeFilter = "conditional";
+          document.querySelectorAll(".chip").forEach((c) => {
+            c.classList.toggle("active", c.dataset.filter === "conditional");
+          });
+          render();
+          showToast(`Playlist geladen: ${data.items.length} Video(s) (${data.counts ? data.counts.conditional : 0} conditional, ${data.counts ? data.counts.import : 0} import).`);
+        } catch (err) {
+          showToast("Playlist-Abruf fehlgeschlagen: " + err.message, true);
+        }
+      });
 
       document.getElementById("btnPasteClipboard").addEventListener("click", async () => {
         try {
@@ -912,9 +1027,16 @@
 
       document.getElementById("btnImportPasted").addEventListener("click", () => {
         const area = document.getElementById("pasteArea");
-        const parsed = extractYouTubeEntriesFromText(area ? area.value : "");
+        const rawText = area ? area.value : "";
+        const parsed = extractYouTubeEntriesFromText(rawText);
         if (!parsed.length) {
-          showToast("Keine gültigen 11-stelligen YouTube-Links erkannt.", true);
+          if (/[?&]list=([A-Za-z0-9_-]{10,64})/.test(rawText)) {
+            showToast("Das ist eine Playlist-URL! Bitte oben im Feld „1. Ganze YouTube-Playlist direkt abrufen“ einfügen.", true);
+            const plInput = document.getElementById("playlistInput");
+            if (plInput) plInput.value = rawText.trim();
+            return;
+          }
+          showToast("Keine gültigen 11-stelligen YouTube-Video-Links erkannt.", true);
           return;
         }
         const today = new Date().toISOString().slice(0, 10);
@@ -1109,9 +1231,30 @@
       });
     });
 
-    // iOS & Android: Web Share API (direkt "In Google Drive speichern"), sonst Download-Fallback
+    // iOS & Android: Wenn Apps-Script-Bridge konfiguriert -> direkt in Drive speichern, sonst Web Share / Download
     document.getElementById("btnSave").addEventListener("click", async () => {
-      const jsonText = JSON.stringify(buildExportArray(), null, 2) + "\n";
+      const decisionsArr = buildExportArray();
+      const jsonText = JSON.stringify(decisionsArr, null, 2) + "\n";
+      const bridge = loadBridgeConfig();
+      if (bridge.url && bridge.token) {
+        try {
+          showToast("Speichere mobile_decisions.json direkt in Google Drive...");
+          const resp = await fetch(bridge.url, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ token: bridge.token, decisions: decisionsArr }),
+          });
+          const res = await resp.json();
+          if (resp.ok && res.ok) {
+            showToast(`Direkt in Google Drive gespeichert (${res.saved_count} Entscheidungen)!`);
+            return;
+          }
+          showToast("Direkt-Sync fehlgeschlagen (" + (res.error || resp.status) + ") – nutze Teilen/Download.", true);
+        } catch (_) {
+          showToast("Bridge offline – nutze Teilen/Download als Fallback.", true);
+        }
+      }
+
       const file = new File([jsonText], "mobile_decisions.json", { type: "application/json" });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         try {
