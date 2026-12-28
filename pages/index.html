@@ -942,9 +942,14 @@
                 <label class="field-label" for="bridgeTokenInput">Privates Bridge-Token (BRIDGE_TOKEN)</label>
                 <input id="bridgeTokenInput" type="text" placeholder="Dein eigenes Token aus den Skripteigenschaften" value="${esc(bridge.token)}">
               </div>
-              <button type="button" id="btnSaveBridge" class="btn-accent-soft" style="width:100%;">
-                Bridge-Daten auf diesem Gerät speichern
-              </button>
+              <div class="nb-group-actions">
+                <button type="button" id="btnSaveBridge" class="btn-accent-soft">
+                  Bridge speichern
+                </button>
+                <button type="button" id="btnTestBridgeTab" class="btn-ok-soft">
+                  Direkt testen ↗
+                </button>
+              </div>
             </div>
           </details>
         </section>
@@ -975,8 +980,26 @@
         const token = document.getElementById("bridgeTokenInput").value.trim();
         const playlist = document.getElementById("playlistInput").value.trim();
         saveBridgeConfig({ url, token, playlist });
-        showToast("Playlist-Bridge lokal auf diesem Gerät gespeichert.");
+        if (url && !/\/exec(\?|$)/.test(url)) {
+          showToast("Hinweis: Web-App-URL sollte auf /exec enden (nicht /dev).", true);
+        } else {
+          showToast("Playlist-Bridge lokal auf diesem Gerät gespeichert.");
+        }
         render();
+      });
+
+      document.getElementById("btnTestBridgeTab").addEventListener("click", () => {
+        const url = (document.getElementById("bridgeUrlInput").value || "").trim();
+        const token = (document.getElementById("bridgeTokenInput").value || "").trim();
+        const playlist = (document.getElementById("playlistInput").value || "").trim();
+        if (!url || !token) {
+          showToast("Bitte zuerst Web-App-URL und Bridge-Token eintragen.", true);
+          return;
+        }
+        const qs = new URLSearchParams({ token });
+        if (playlist) qs.set("playlist", playlist);
+        const sep = url.includes("?") ? "&" : "?";
+        window.open(url + sep + qs.toString(), "_blank", "noopener,noreferrer");
       });
 
       document.getElementById("btnFetchPlaylist").addEventListener("click", async () => {
@@ -987,14 +1010,28 @@
           showToast("Bitte zuerst Apps-Script Web-App-URL und Bridge-Token eintragen.", true);
           return;
         }
+        if (!/\/exec(\?|$)/.test(url)) {
+          showToast("Ungültige Web-App-URL: muss auf /exec enden (aus Deploy -> Manage deployments kopieren).", true);
+          return;
+        }
         saveBridgeConfig({ url, token, playlist });
         showToast("Playlist wird über deine Google-Apps-Script-Bridge abgerufen...");
         try {
           const qs = new URLSearchParams({ token });
           if (playlist) qs.set("playlist", playlist);
           const sep = url.includes("?") ? "&" : "?";
-          const resp = await fetch(url + sep + qs.toString(), { method: "GET" });
-          const data = await resp.json();
+          const resp = await fetch(url + sep + qs.toString(), {
+            method: "GET",
+            redirect: "follow",
+            credentials: "omit",
+          });
+          const rawText = await resp.text();
+          let data;
+          try {
+            data = JSON.parse(rawText);
+          } catch (_) {
+            throw new Error("Antwort war kein JSON (prüfe Deploy -> Who has access: Anyone).");
+          }
           if (!resp.ok || data.error || !Array.isArray(data.items)) {
             throw new Error(data.error || ("HTTP " + resp.status));
           }
@@ -1008,7 +1045,7 @@
           render();
           showToast(`Playlist geladen: ${data.items.length} Video(s) (${data.counts ? data.counts.conditional : 0} conditional, ${data.counts ? data.counts.import : 0} import).`);
         } catch (err) {
-          showToast("Playlist-Abruf fehlgeschlagen: " + err.message, true);
+          showToast("Playlist-Abruf fehlgeschlagen: " + err.message + " — Tipp: Unter 'Playlist-Bridge einrichten' auf 'Direkt testen ↗' tippen.", true);
         }
       });
 
@@ -1241,6 +1278,8 @@
           showToast("Speichere mobile_decisions.json direkt in Google Drive...");
           const resp = await fetch(bridge.url, {
             method: "POST",
+            redirect: "follow",
+            credentials: "omit",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify({ token: bridge.token, decisions: decisionsArr }),
           });
