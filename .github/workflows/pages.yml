@@ -1,0 +1,72 @@
+name: Deploy Mobile Triage PWA to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "pages/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Privacy guard (ensure pages/ contains zero private IDs or data)
+        run: |
+          python3 - <<'PY'
+          import re, sys
+          from pathlib import Path
+
+          pages_dir = Path("pages")
+          uuid_re = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.I)
+          forbidden = ("notebooks/", "lernsax", "schüler", "schueler", "klassenarbeit", "decision_log", "workflow.json")
+          allowed_files = {"index.html", "manifest.webmanifest", "sw.js", "icon.svg"}
+
+          errors = []
+          for p in pages_dir.rglob("*"):
+              if not p.is_file():
+                  continue
+              rel = p.relative_to(pages_dir).as_posix()
+              if rel not in allowed_files:
+                  errors.append(f"Unexpected file in pages/: {rel}")
+              text = p.read_text(encoding="utf-8", errors="ignore")
+              if uuid_re.search(text):
+                  errors.append(f"UUID detected in pages/{rel}")
+              lower = text.lower()
+              for term in forbidden:
+                  if term in lower:
+                      errors.append(f"Forbidden token '{term}' detected in pages/{rel}")
+
+          if errors:
+              print("\n".join(errors), file=sys.stderr)
+              sys.exit(1)
+          print("Privacy guard passed: pages/ is clean and data-free.")
+          PY
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload pages/ artifact only
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "pages"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
