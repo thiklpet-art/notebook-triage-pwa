@@ -1,5 +1,5 @@
 // Service Worker: cacht ausschließlich die datenfreie UI-Hülle (keine Nutzerdaten).
-const CACHE_NAME = "nb-mobile-triage-shell-v2";
+const CACHE_NAME = "nb-mobile-triage-shell-v3";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
