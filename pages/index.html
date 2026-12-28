@@ -110,6 +110,15 @@
       color: #082f49;
       border-color: var(--accent);
     }
+    .chip.chip-import-ready {
+      border-color: rgba(34, 197, 94, 0.55);
+      color: #86efac;
+    }
+    .chip.chip-import-ready.active {
+      background: var(--ok);
+      color: #052e16;
+      border-color: var(--ok);
+    }
 
     main {
       max-width: 760px;
@@ -188,7 +197,7 @@
 
     .card-title { font-size: 1rem; font-weight: 700; margin: 0; word-break: break-word; }
     .card-title a { color: var(--text); text-decoration: none; }
-    .meta { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); }
+    .meta { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); word-break: break-all; }
     .reason { font-size: 0.86rem; color: #cbd5e1; margin: 0; }
 
     label.field-label {
@@ -228,11 +237,105 @@
       align-items: center;
       justify-content: center;
       padding: 0.4rem;
+      text-decoration: none;
     }
     .touch-btn:disabled { opacity: 0.35; cursor: not-allowed; }
     .btn-approve.selected { background: var(--ok); color: #052e16; border-color: var(--ok); }
     .btn-ref.selected { background: var(--ref); color: #451a03; border-color: var(--ref); }
     .btn-skip.selected { background: var(--skip); color: #fff; border-color: var(--skip); }
+
+    /* Mobil-Import-Ansicht nach Ziel-Notebook */
+    .nb-group {
+      background: var(--surface);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      border-radius: 14px;
+      padding: 0.95rem;
+      display: grid;
+      gap: 0.75rem;
+    }
+    .nb-group-head {
+      display: grid;
+      gap: 0.55rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.7rem;
+    }
+    .nb-group-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #86efac;
+    }
+    .nb-group-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+    }
+    .btn-ok-soft {
+      min-height: 44px;
+      border-radius: 10px;
+      border: 1px solid rgba(34, 197, 94, 0.55);
+      background: var(--ok-bg);
+      color: #bbf7d0;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.4rem 0.6rem;
+      text-decoration: none;
+    }
+    .btn-accent-soft {
+      min-height: 44px;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      background: rgba(56, 189, 248, 0.14);
+      color: #bae6fd;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.4rem 0.6rem;
+      text-decoration: none;
+    }
+    .import-row {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 0.75rem;
+      display: grid;
+      gap: 0.5rem;
+    }
+    .import-row.is-done {
+      border-color: rgba(34, 197, 94, 0.45);
+      opacity: 0.68;
+    }
+    .import-row-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 0.45rem;
+    }
+    .mini-btn {
+      min-height: 44px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0.35rem 0.65rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mini-btn.done-active {
+      background: var(--ok);
+      color: #052e16;
+      border-color: var(--ok);
+    }
 
     .empty-state {
       text-align: center;
@@ -323,6 +426,7 @@
       <button class="chip active" data-filter="conditional" type="button">Conditional</button>
       <button class="chip" data-filter="open" type="button">Offen</button>
       <button class="chip" data-filter="import" type="button">Import</button>
+      <button class="chip chip-import-ready" data-filter="mobile_export" id="chipMobileExport" type="button">Notebook-Import (0)</button>
       <button class="chip" data-filter="decided" type="button">Entschieden</button>
       <button class="chip" data-filter="all" type="button">Alle</button>
     </nav>
@@ -344,6 +448,7 @@
         <ol>
           <li>Oben auf <strong>„mobile_triage_*.json aus Google Drive öffnen“</strong> tippen (iOS: <em>Dateien → Google Drive</em>, Android: <em>Drive</em>).</li>
           <li>Kandidaten per Touch mit <strong>✓ Approve</strong>, <strong>↗ Ref Only</strong> oder <strong>✕ Skip</strong> entscheiden.</li>
+          <li>Über den Tab <strong>„Notebook-Import“</strong> freigegebene URLs direkt pro Ziel-Notebook kopieren/teilen und in NotebookLM einfügen.</li>
           <li>Unten auf <strong>„In Drive sichern / Teilen“</strong> tippen und <code>mobile_decisions.json</code> im Ordner <code>Gemini-Notebook-Triage</code> speichern.</li>
         </ol>
       </div>
@@ -362,6 +467,7 @@
     let triageData = null;
     let activeFilter = "conditional";
     let decisions = {};
+    let importedDone = {};
 
     function esc(s) {
       return String(s ?? "")
@@ -381,8 +487,15 @@
       return "gh_pages_mobile_triage::" + ((triageData && triageData.report_file) || "default");
     }
 
+    function doneStorageKey() {
+      return "gh_pages_mobile_done::" + ((triageData && triageData.report_file) || "default");
+    }
+
     function saveDraft() {
-      try { localStorage.setItem(storageKey(), JSON.stringify(decisions)); } catch (_) {}
+      try {
+        localStorage.setItem(storageKey(), JSON.stringify(decisions));
+        localStorage.setItem(doneStorageKey(), JSON.stringify(importedDone));
+      } catch (_) {}
     }
 
     function loadDraft() {
@@ -392,15 +505,30 @@
       } catch (_) {
         decisions = {};
       }
+      try {
+        const rawDone = localStorage.getItem(doneStorageKey());
+        importedDone = rawDone ? JSON.parse(rawDone) : {};
+      } catch (_) {
+        importedDone = {};
+      }
     }
 
     function getNotebookOptions() {
       return (triageData && Array.isArray(triageData.notebook_options)) ? triageData.notebook_options : [];
     }
 
+    function getNotebookOption(nbId) {
+      return getNotebookOptions().find((o) => o.id === nbId) || null;
+    }
+
     function isConditionalRefNotebook(nbId) {
-      const opt = getNotebookOptions().find((o) => o.id === nbId);
+      const opt = getNotebookOption(nbId);
       return Boolean(opt && opt.allow_auto_import === false);
+    }
+
+    function isAllowedAutoImportNotebook(nbId) {
+      const opt = getNotebookOption(nbId);
+      return Boolean(opt && opt.allow_auto_import === true);
     }
 
     function buildExportArray() {
@@ -412,6 +540,27 @@
       });
     }
 
+    function getApprovedImportEntries() {
+      if (!triageData || !Array.isArray(triageData.items)) return [];
+      const itemsById = {};
+      triageData.items.forEach((it) => { itemsById[it.canonical_id] = it; });
+
+      return Object.values(decisions)
+        .filter((d) => d && d.action === "approve" && d.target_notebook && isAllowedAutoImportNotebook(d.target_notebook))
+        .map((d) => {
+          const item = itemsById[d.canonical_id];
+          if (!item || item.status === "blocked_privacy" || item.policy_hint === "blocked") return null;
+          return {
+            canonical_id: d.canonical_id,
+            title: item.title || d.canonical_id,
+            url: item.url || "",
+            target_notebook: d.target_notebook,
+            note: d.note || "",
+          };
+        })
+        .filter(Boolean);
+    }
+
     function updateFooter() {
       const arr = buildExportArray();
       const a = arr.filter((d) => d.action === "approve").length;
@@ -421,6 +570,9 @@
       document.getElementById("decisionSummary").textContent = `${arr.length} (${a}✓ ${r}↗ ${s}✕)`;
       document.getElementById("btnSave").disabled = arr.length === 0;
       document.getElementById("btnCopy").disabled = arr.length === 0;
+
+      const approvedReady = getApprovedImportEntries().length;
+      document.getElementById("chipMobileExport").textContent = `Notebook-Import (${approvedReady})`;
 
       const totalCond = triageData ? (triageData.items || []).filter((i) => i.status === "conditional").length : 0;
       const decidedCond = triageData
@@ -464,6 +616,190 @@
       render();
     }
 
+    function approveAllSuggestedImports() {
+      if (!triageData || !Array.isArray(triageData.items)) return;
+      let added = 0;
+      triageData.items.forEach((item) => {
+        if (item.status === "import" && item.suggested_notebook && isAllowedAutoImportNotebook(item.suggested_notebook)) {
+          if (!decisions[item.canonical_id]) {
+            decisions[item.canonical_id] = {
+              canonical_id: item.canonical_id,
+              action: "approve",
+              target_notebook: item.suggested_notebook,
+              note: "",
+            };
+            added += 1;
+          }
+        }
+      });
+      saveDraft();
+      render();
+      showToast(added > 0 ? `${added} vor-triagierte Import-Kandidaten übernommen.` : "Alle vor-triagierten Import-Kandidaten sind bereits markiert.");
+    }
+
+    async function copyText(text, successMsg) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(successMsg);
+      } catch (_) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast(successMsg);
+        } catch (__) {
+          showToast("Kopieren fehlgeschlagen – bitte manuell markieren.", true);
+        }
+        ta.remove();
+      }
+    }
+
+    async function shareLink(title, url) {
+      if (!url) {
+        showToast("Keine URL für diesen Eintrag vorhanden.", true);
+        return;
+      }
+      if (navigator.share) {
+        try {
+          await navigator.share({ title, url });
+          showToast("Link über Teilen-Menü übergeben.");
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      await copyText(url, "URL in Zwischenablage kopiert (Teilen-Menü nicht verfügbar).");
+    }
+
+    function renderMobileExportView(container) {
+      const entries = getApprovedImportEntries();
+      if (!entries.length) {
+        const preImportCount = (triageData.items || []).filter(
+          (i) => i.status === "import" && i.suggested_notebook && isAllowedAutoImportNotebook(i.suggested_notebook)
+        ).length;
+        container.innerHTML = `
+          <div class="empty-state">
+            <div><strong>Noch keine Quellen mit „✓ Approve“ freigegeben.</strong></div>
+            <p class="reason" style="margin-top:0.5rem;">
+              Tippe zuerst unter <strong>Conditional</strong> oder <strong>Import</strong> auf <strong>✓ Approve</strong>, um hier kopierfertige URL-Listen pro Ziel-Notebook zu erhalten.
+            </p>
+            ${preImportCount > 0 ? `
+              <div style="margin-top:0.9rem;">
+                <button type="button" id="btnApproveAllPreImports" class="btn-ok-soft" style="width:100%;">
+                  Alle ${preImportCount} vor-triagierten „import“-Kandidaten übernehmen
+                </button>
+              </div>
+            ` : ""}
+          </div>
+        `;
+        const quickBtn = document.getElementById("btnApproveAllPreImports");
+        if (quickBtn) quickBtn.addEventListener("click", approveAllSuggestedImports);
+        return;
+      }
+
+      const grouped = new Map();
+      entries.forEach((e) => {
+        if (!grouped.has(e.target_notebook)) grouped.set(e.target_notebook, []);
+        grouped.get(e.target_notebook).push(e);
+      });
+
+      const sectionsHtml = Array.from(grouped.entries()).map(([nbId, list]) => {
+        const opt = getNotebookOption(nbId);
+        const nbTitle = opt ? opt.title : nbId;
+        const doneCount = list.filter((x) => Boolean(importedDone[x.canonical_id])).length;
+
+        const rowsHtml = list.map((entry) => {
+          const isDone = Boolean(importedDone[entry.canonical_id]);
+          return `
+            <div class="import-row ${isDone ? "is-done" : ""}">
+              <div>
+                <div class="card-title" style="font-size:0.93rem;">${esc(entry.title)}</div>
+                <div class="meta">${esc(entry.url || entry.canonical_id)}</div>
+              </div>
+              <div class="import-row-actions">
+                <button type="button" class="mini-btn btn-copy-url" data-url="${esc(entry.url)}" data-title="${esc(entry.title)}">
+                  URL kopieren
+                </button>
+                <button type="button" class="mini-btn btn-share-url" data-url="${esc(entry.url)}" data-title="${esc(entry.title)}">
+                  Teilen ↗
+                </button>
+                <button type="button" class="mini-btn btn-toggle-done ${isDone ? "done-active" : ""}" data-cid="${esc(entry.canonical_id)}">
+                  ${isDone ? "✓ Drin" : "Erledigt"}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <section class="nb-group">
+            <div class="nb-group-head">
+              <h2 class="nb-group-title">${esc(nbTitle)} (${doneCount}/${list.length})</h2>
+              <div class="nb-group-actions">
+                <button type="button" class="btn-ok-soft btn-copy-nb-urls" data-nb="${esc(nbId)}">
+                  Alle ${list.length} URLs kopieren
+                </button>
+                <a class="btn-accent-soft" href="https://notebooklm.google.com/" target="_blank" rel="noreferrer">
+                  NotebookLM öffnen ↗
+                </a>
+              </div>
+            </div>
+            ${rowsHtml}
+          </section>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        <div class="info-banner">
+          <strong>Direkt mobil importieren:</strong> Öffne das passende private Ziel-Notebook in NotebookLM (<em>Quelle hinzufügen → YouTube</em>) und füge die kopierten URLs ein. Danach unten <strong>„In Drive sichern / Teilen“</strong> tippen, damit dein PC den Status lokal nachzieht.
+        </div>
+        ${sectionsHtml}
+      `;
+
+      container.querySelectorAll(".btn-copy-nb-urls").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const nbId = btn.dataset.nb;
+          const list = grouped.get(nbId) || [];
+          const urls = list.map((x) => x.url).filter(Boolean).join("\n");
+          if (!urls) {
+            showToast("Keine URLs in dieser Gruppe vorhanden.", true);
+            return;
+          }
+          copyText(urls, `${list.length} URL(s) für das Ziel-Notebook kopiert.`);
+        });
+      });
+
+      container.querySelectorAll(".btn-copy-url").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const url = btn.dataset.url;
+          if (!url) {
+            showToast("Keine URL vorhanden.", true);
+            return;
+          }
+          copyText(url, `URL kopiert: ${btn.dataset.title}`);
+        });
+      });
+
+      container.querySelectorAll(".btn-share-url").forEach((btn) => {
+        btn.addEventListener("click", () => shareLink(btn.dataset.title, btn.dataset.url));
+      });
+
+      container.querySelectorAll(".btn-toggle-done").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const cid = btn.dataset.cid;
+          if (importedDone[cid]) delete importedDone[cid];
+          else importedDone[cid] = true;
+          saveDraft();
+          render();
+        });
+      });
+    }
+
     function filterItems(items) {
       if (activeFilter === "conditional") return items.filter((i) => i.status === "conditional");
       if (activeFilter === "import") return items.filter((i) => i.status === "import");
@@ -479,6 +815,11 @@
 
       document.getElementById("reportSubtitle").textContent =
         `${triageData.report_file || "Mobile-Queue"} · ${triageData.items.length} Einträge`;
+
+      if (activeFilter === "mobile_export") {
+        renderMobileExportView(container);
+        return;
+      }
 
       const filtered = filterItems(triageData.items);
       if (!filtered.length) {
@@ -641,12 +982,7 @@
 
     document.getElementById("btnCopy").addEventListener("click", async () => {
       const jsonText = JSON.stringify(buildExportArray(), null, 2) + "\n";
-      try {
-        await navigator.clipboard.writeText(jsonText);
-        showToast("mobile_decisions.json in die Zwischenablage kopiert.");
-      } catch (_) {
-        showToast("Zwischenablage nicht verfügbar – nutze 'In Drive sichern / Teilen'.", true);
-      }
+      await copyText(jsonText, "mobile_decisions.json in die Zwischenablage kopiert.");
     });
 
     if ("serviceWorker" in navigator) {
