@@ -1,5 +1,5 @@
-// Service Worker: cacht ausschließlich die datenfreie UI-Hülle (keine Nutzerdaten).
-const CACHE_NAME = "nb-mobile-triage-shell-v5";
+// Service Worker: Network-First für aktuelle UI, Offline-Fallback über Cache (keine Nutzerdaten).
+const CACHE_NAME = "nb-mobile-triage-shell-v6";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -28,15 +28,14 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request).then((resp) => {
+    fetch(event.request)
+      .then((resp) => {
         if (resp && resp.status === 200) {
           const copy = resp.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
         }
         return resp;
-      });
-    })
+      })
+      .catch(() => caches.match(event.request).then((cached) => cached || caches.match("./index.html")))
   );
 });
