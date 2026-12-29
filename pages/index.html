@@ -63,12 +63,12 @@
     .loader-bar {
       display: flex;
       gap: 0.5rem;
-      margin-top: 0.75rem;
+      margin-top: 0.7rem;
       flex-wrap: wrap;
     }
     .file-btn {
       flex: 1;
-      min-height: 48px;
+      min-height: 46px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -78,8 +78,8 @@
       border-radius: 11px;
       color: var(--accent);
       font-weight: 700;
-      font-size: 0.9rem;
-      padding: 0.5rem 0.85rem;
+      font-size: 0.88rem;
+      padding: 0.45rem 0.8rem;
       cursor: pointer;
       text-align: center;
     }
@@ -89,19 +89,19 @@
       display: flex;
       gap: 0.45rem;
       overflow-x: auto;
-      padding: 0.7rem 0 0.15rem;
+      padding: 0.65rem 0 0.15rem;
       scrollbar-width: none;
     }
     .filters::-webkit-scrollbar { display: none; }
     .chip {
       flex: 0 0 auto;
       min-height: 38px;
-      padding: 0.35rem 0.85rem;
+      padding: 0.35rem 0.82rem;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--muted);
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -132,7 +132,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 0.75rem 0.9rem;
+      padding: 0.72rem 0.9rem;
       font-size: 0.82rem;
       color: var(--muted);
     }
@@ -142,11 +142,36 @@
       background: var(--danger-bg);
       border: 1px solid rgba(239, 68, 68, 0.5);
       border-radius: 12px;
-      padding: 0.75rem 0.9rem;
+      padding: 0.72rem 0.9rem;
       font-size: 0.82rem;
       color: #fecaca;
     }
     .policy-banner strong { color: #fca5a5; }
+
+    .ask-box {
+      background: var(--ref-bg);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      border-radius: 10px;
+      padding: 0.65rem 0.75rem;
+      font-size: 0.82rem;
+      color: #fde68a;
+      display: grid;
+      gap: 0.45rem;
+    }
+    .ask-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      cursor: pointer;
+      font-weight: 600;
+      color: #fef3c7;
+    }
+    .ask-check input {
+      width: 20px;
+      height: 20px;
+      margin-top: 1px;
+      flex-shrink: 0;
+    }
 
     .toast {
       display: none;
@@ -172,6 +197,7 @@
     .card.decided-ref_only { border-color: var(--ref); }
     .card.decided-skip { border-color: var(--skip); opacity: 0.82; }
     .card.is-blocked { border-color: var(--danger); background: rgba(239, 68, 68, 0.08); }
+    .card.is-ask-school { border-color: rgba(245, 158, 11, 0.65); }
 
     .card-head {
       display: flex;
@@ -180,6 +206,7 @@
       justify-content: space-between;
       gap: 0.4rem;
     }
+    .badge-group { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
     .badge {
       display: inline-block;
       font-family: var(--mono);
@@ -188,17 +215,37 @@
       padding: 0.18rem 0.5rem;
       border-radius: 6px;
     }
-    .b-conditional { background: var(--ref-bg); color: var(--ref); }
+    .b-conditional, .b-ask_school { background: var(--ref-bg); color: var(--ref); }
     .b-import { background: var(--ok-bg); color: var(--ok); }
     .b-drop, .b-overlap { background: rgba(148, 163, 184, 0.16); color: var(--muted); }
     .b-skipped_duplicate { background: rgba(56, 189, 248, 0.16); color: var(--accent); }
     .b-blocked_privacy { background: var(--danger-bg); color: #fca5a5; }
     .b-policy { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+    .b-kind { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; }
 
     .card-title { font-size: 1rem; font-weight: 700; margin: 0; word-break: break-word; }
     .card-title a { color: var(--text); text-decoration: none; }
     .meta { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); word-break: break-all; }
-    .reason { font-size: 0.86rem; color: #cbd5e1; margin: 0; }
+    .summary-box {
+      background: var(--bg);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+    }
+    .reason { font-size: 0.85rem; color: #cbd5e1; margin: 0; }
+    .kw-list { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+    .kw-pill {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      padding: 0.12rem 0.45rem;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
 
     label.field-label {
       display: block;
@@ -206,7 +253,7 @@
       color: var(--muted);
       margin-bottom: 0.25rem;
     }
-    select, input[type="text"], textarea {
+    select, input[type="text"], input[type="url"], textarea {
       width: 100%;
       min-height: 44px;
       padding: 0.55rem 0.7rem;
@@ -218,7 +265,7 @@
       font-family: inherit;
     }
     textarea {
-      min-height: 140px;
+      min-height: 115px;
       resize: vertical;
       line-height: 1.45;
     }
@@ -249,7 +296,6 @@
     .btn-ref.selected { background: var(--ref); color: #451a03; border-color: var(--ref); }
     .btn-skip.selected { background: var(--skip); color: #fff; border-color: var(--skip); }
 
-    /* Mobil-Import-Ansicht nach Ziel-Notebook */
     .nb-group {
       background: var(--surface);
       border: 1px solid rgba(34, 197, 94, 0.45);
@@ -264,12 +310,7 @@
       border-bottom: 1px solid var(--border);
       padding-bottom: 0.7rem;
     }
-    .nb-group-title {
-      margin: 0;
-      font-size: 0.98rem;
-      font-weight: 800;
-      color: #86efac;
-    }
+    .nb-group-title { margin: 0; font-size: 0.98rem; font-weight: 800; color: #86efac; }
     .nb-group-actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -305,6 +346,17 @@
       padding: 0.4rem 0.6rem;
       text-decoration: none;
     }
+    .btn-danger-soft {
+      min-height: 40px;
+      border-radius: 9px;
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      background: var(--danger-bg);
+      color: #fecaca;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+      padding: 0.3rem 0.65rem;
+    }
     .import-row {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -313,10 +365,7 @@
       display: grid;
       gap: 0.5rem;
     }
-    .import-row.is-done {
-      border-color: rgba(34, 197, 94, 0.45);
-      opacity: 0.68;
-    }
+    .import-row.is-done { border-color: rgba(34, 197, 94, 0.45); opacity: 0.68; }
     .import-row-actions {
       display: grid;
       grid-template-columns: 1fr 1fr auto;
@@ -336,15 +385,11 @@
       align-items: center;
       justify-content: center;
     }
-    .mini-btn.done-active {
-      background: var(--ok);
-      color: #052e16;
-      border-color: var(--ok);
-    }
+    .mini-btn.done-active { background: var(--ok); color: #052e16; border-color: var(--ok); }
 
     .empty-state {
       text-align: center;
-      padding: 1.8rem 1rem;
+      padding: 1.6rem 1rem;
       color: var(--muted);
       background: var(--surface);
       border: 1px solid var(--border);
@@ -354,7 +399,7 @@
     .empty-state ol {
       text-align: left;
       margin: 0.85rem auto 0;
-      max-width: 440px;
+      max-width: 460px;
       padding-left: 1.2rem;
     }
     .empty-state li { margin-bottom: 0.35rem; }
@@ -415,24 +460,24 @@
     <div class="topbar-row">
       <div>
         <h1>Notebook Mobile Triage</h1>
-        <div class="subtitle" id="reportSubtitle">GitHub Pages PWA v6 · 100 % lokal im Browser</div>
+        <div class="subtitle" id="reportSubtitle">GitHub Pages PWA v7 · 100 % lokal im Browser</div>
       </div>
-      <span class="badge b-policy" id="progressPill">Cond: 0/0</span>
+      <span class="badge b-policy" id="progressPill">Offen: 0</span>
     </div>
 
     <div class="loader-bar">
       <label class="file-btn">
-        <span>mobile_triage_*.json aus Google Drive öffnen</span>
+        <span>mobile_triage_*.json aus Drive öffnen</span>
         <input id="fileInput" type="file" accept=".json,application/json">
       </label>
     </div>
 
     <nav class="filters" aria-label="Filter">
-      <button class="chip active" data-filter="conditional" type="button">Conditional</button>
-      <button class="chip" data-filter="open" type="button">Offen</button>
+      <button class="chip active" data-filter="conditional" type="button">Prüfen</button>
       <button class="chip" data-filter="import" type="button">Import</button>
       <button class="chip chip-import-ready" data-filter="mobile_export" id="chipMobileExport" type="button">Notebook-Import (0)</button>
-      <button class="chip" data-filter="paste_links" type="button">+ Playlist / Links</button>
+      <button class="chip" data-filter="paste_links" type="button">+ Quelle / Playlist</button>
+      <button class="chip" data-filter="notebooks_cfg" type="button">Notebooks &amp; Regeln</button>
       <button class="chip" data-filter="decided" type="button">Entschieden</button>
       <button class="chip" data-filter="all" type="button">Alle</button>
     </nav>
@@ -440,11 +485,11 @@
 
   <main>
     <div class="info-banner">
-      <strong>Datenschutz-Architektur:</strong> Diese PWA auf GitHub Pages enthält <em>keinerlei</em> persönliche Daten oder Notebook-IDs. Deine JSON-Dateien bleiben privat in deinem Google Drive und werden ausschließlich lokal im Browser verarbeitet.
+      <strong>Datenschutz-Architektur:</strong> Diese PWA auf GitHub Pages enthält <em>keinerlei</em> persönliche Daten oder Notebook-IDs. Deine Notebooks, Regeln und Entscheidungen liegen ausschließlich privat in deinem Google Drive.
     </div>
 
     <div class="policy-banner">
-      <strong>Policy-Gate:</strong> Gesperrte Notebooks aus der Sperrliste sind dauerhaft blockiert. Notebooks mit <code>conditional_ref</code> erlauben ausschließlich <strong>Ref Only</strong> (kein Auto-Import).
+      <strong>2-Stufen-Schutz:</strong> Sensible personenbezogene Daten &amp; Bewertungen sind hart blockiert. Allgemeine Schul-/Methodik-Materialien (`ask_user`) erfordern vor der Freigabe eine explizite Bestätigung.
     </div>
 
     <div id="toast" class="toast" role="status"></div>
@@ -452,10 +497,9 @@
       <div class="empty-state">
         <div><strong>Bereit für die Triage unterwegs (iOS &amp; Android)</strong></div>
         <ol>
-          <li>Oben auf <strong>„mobile_triage_*.json aus Google Drive öffnen“</strong> tippen (iOS: <em>Dateien → Google Drive</em>, Android: <em>Drive</em>).</li>
-          <li>Kandidaten per Touch mit <strong>✓ Approve</strong>, <strong>↗ Ref Only</strong> oder <strong>✕ Skip</strong> entscheiden.</li>
-          <li>Über den Tab <strong>„Notebook-Import“</strong> freigegebene URLs direkt pro Ziel-Notebook kopieren/teilen und in NotebookLM einfügen.</li>
-          <li>Unten auf <strong>„In Drive sichern / Teilen“</strong> tippen und <code>mobile_decisions.json</code> im Ordner <code>Gemini-Notebook-Triage</code> speichern.</li>
+          <li>Unter <strong>„+ Quelle / Playlist“</strong> ganze YouTube-Playlists, beliebige Webseiten-Links oder Zitate auswerten (oder oben <code>mobile_triage_*.json</code> aus Drive laden).</li>
+          <li>Unter <strong>„Notebooks &amp; Regeln“</strong> alle Gemini Notebooks, Policies und Keywords direkt auf dem Handy pflegen.</li>
+          <li>Im Tab <strong>„Notebook-Import“</strong> freigegebene URLs oder Zitat-Blöcke nach NotebookLM übernehmen und unten <strong>„In Drive sichern“</strong> tippen.</li>
         </ol>
       </div>
     </section>
@@ -474,6 +518,10 @@
     let activeFilter = "conditional";
     let decisions = {};
     let importedDone = {};
+    let editableNotebooks = [];
+
+    const OPTIONS_STORAGE_KEY = "gh_pages_mobile_notebook_options_v3";
+    const BRIDGE_STORAGE_KEY = "gh_pages_mobile_bridge_v1";
 
     function esc(s) {
       return String(s ?? "")
@@ -487,6 +535,79 @@
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.className = "toast visible" + (isErr ? " err" : "");
+    }
+
+    function loadBridgeConfig() {
+      try {
+        const raw = localStorage.getItem(BRIDGE_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return {
+          url: typeof parsed.url === "string" ? parsed.url.trim() : "",
+          token: typeof parsed.token === "string" ? parsed.token.trim() : "",
+          playlist: typeof parsed.playlist === "string" ? parsed.playlist.trim() : "",
+        };
+      } catch (_) {
+        return { url: "", token: "", playlist: "" };
+      }
+    }
+
+    function saveBridgeConfig(cfg) {
+      try {
+        localStorage.setItem(BRIDGE_STORAGE_KEY, JSON.stringify({
+          url: String(cfg.url || "").trim(),
+          token: String(cfg.token || "").trim(),
+          playlist: String(cfg.playlist || "").trim(),
+        }));
+      } catch (_) {}
+    }
+
+    function normalizeNotebookOption(o) {
+      if (!o || !o.title) return null;
+      const policy = o.policy || (o.allow_auto_import === false ? "conditional_ref" : "auto_import");
+      return {
+        id: String(o.id || "").trim(),
+        title: String(o.title || "").trim(),
+        policy,
+        allow_auto_import: policy === "auto_import",
+        requires_confirmation: policy === "ask_user",
+        allow_cross_ref: policy !== "blocked",
+        keywords: Array.isArray(o.keywords) ? o.keywords : [],
+        exclude_keywords: Array.isArray(o.exclude_keywords) ? o.exclude_keywords : [],
+        scope_note: String(o.scope_note || "").trim(),
+      };
+    }
+
+    function loadCachedNotebookOptions() {
+      try {
+        const raw = localStorage.getItem(OPTIONS_STORAGE_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr.map(normalizeNotebookOption).filter(Boolean) : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveCachedNotebookOptions(opts) {
+      if (!Array.isArray(opts)) return;
+      const clean = opts.map(normalizeNotebookOption).filter(Boolean);
+      if (!clean.length) return;
+      try { localStorage.setItem(OPTIONS_STORAGE_KEY, JSON.stringify(clean)); } catch (_) {}
+    }
+
+    function getAllConfiguredNotebooks() {
+      if (editableNotebooks.length) return editableNotebooks;
+      if (triageData && Array.isArray(triageData.notebook_options) && triageData.notebook_options.length) {
+        return triageData.notebook_options.map(normalizeNotebookOption).filter(Boolean);
+      }
+      return loadCachedNotebookOptions();
+    }
+
+    function getSelectableNotebooks() {
+      return getAllConfiguredNotebooks().filter((o) => o && o.id && o.policy !== "blocked");
+    }
+
+    function getNotebookOption(nbId) {
+      return getSelectableNotebooks().find((o) => o.id === nbId) || null;
     }
 
     function storageKey() {
@@ -519,88 +640,25 @@
       }
     }
 
-    const OPTIONS_STORAGE_KEY = "gh_pages_mobile_notebook_options_v2";
-    const BRIDGE_STORAGE_KEY = "gh_pages_mobile_bridge_v1";
-
-    function loadBridgeConfig() {
-      try {
-        const raw = localStorage.getItem(BRIDGE_STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : {};
-        return {
-          url: typeof parsed.url === "string" ? parsed.url.trim() : "",
-          token: typeof parsed.token === "string" ? parsed.token.trim() : "",
-          playlist: typeof parsed.playlist === "string" ? parsed.playlist.trim() : "",
-        };
-      } catch (_) {
-        return { url: "", token: "", playlist: "" };
-      }
-    }
-
-    function saveBridgeConfig(cfg) {
-      try {
-        localStorage.setItem(BRIDGE_STORAGE_KEY, JSON.stringify({
-          url: String(cfg.url || "").trim(),
-          token: String(cfg.token || "").trim(),
-          playlist: String(cfg.playlist || "").trim(),
-        }));
-      } catch (_) {}
-    }
-
-    function sanitizePrivateNotebookOptions(opts) {
-      if (!Array.isArray(opts)) return [];
-      return opts.filter((o) => {
-        if (!o || !o.id || !o.title) return false;
-        if (o.allow_auto_import !== true || o.policy === "blocked" || o.policy === "conditional_ref") return false;
-        const t = String(o.title).trim();
-        // Strikt keine Klassen- oder Schul-Notebooks im mobilen Auswahlmenü anzeigen
-        if (/^\[\s*(kl\.|schule)\b/i.test(t)) return false;
-        return true;
-      });
-    }
-
-    function loadCachedNotebookOptions() {
-      try {
-        const raw = localStorage.getItem(OPTIONS_STORAGE_KEY);
-        return sanitizePrivateNotebookOptions(raw ? JSON.parse(raw) : []);
-      } catch (_) {
-        return [];
-      }
-    }
-
-    function saveCachedNotebookOptions(opts) {
-      const clean = sanitizePrivateNotebookOptions(opts);
-      if (!clean.length) return;
-      try { localStorage.setItem(OPTIONS_STORAGE_KEY, JSON.stringify(clean)); } catch (_) {}
-    }
-
-    function getNotebookOptions() {
-      if (triageData && Array.isArray(triageData.notebook_options) && triageData.notebook_options.length) {
-        return sanitizePrivateNotebookOptions(triageData.notebook_options);
-      }
-      return loadCachedNotebookOptions();
-    }
-
-    function getNotebookOption(nbId) {
-      return getNotebookOptions().find((o) => o.id === nbId) || null;
-    }
-
-    function isConditionalRefNotebook(nbId) {
-      const opt = getNotebookOption(nbId);
-      return Boolean(opt && opt.allow_auto_import === false);
-    }
-
-    function isAllowedAutoImportNotebook(nbId) {
-      const opt = getNotebookOption(nbId);
-      return Boolean(opt && opt.allow_auto_import === true);
-    }
-
     function buildExportArray() {
-      return Object.values(decisions).map((d) => {
-        const out = { canonical_id: d.canonical_id, action: d.action };
-        if (d.target_notebook) out.target_notebook = d.target_notebook;
-        if (d.note && d.note.trim()) out.note = d.note.trim();
-        return out;
-      });
+      return Object.values(decisions)
+        .filter((d) => d && d.action)
+        .map((d) => {
+          const out = { canonical_id: d.canonical_id, action: d.action };
+          if (d.target_notebook) out.target_notebook = d.target_notebook;
+          if (d.note && d.note.trim()) out.note = d.note.trim();
+          if (d.school_confirmed === true) out.school_confirmed = true;
+          return out;
+        });
+    }
+
+    function canApproveEntry(item, targetNbId, dec) {
+      if (!item || item.status === "blocked_privacy" || item.policy_hint === "blocked") return false;
+      const nb = getNotebookOption(targetNbId);
+      if (!nb || nb.policy === "blocked" || nb.policy === "conditional_ref") return false;
+      const needsConfirm = nb.policy === "ask_user" || item.status === "ask_school" || item.requires_confirmation === true;
+      if (needsConfirm && !(dec && dec.school_confirmed === true)) return false;
+      return true;
     }
 
     function getApprovedImportEntries() {
@@ -609,15 +667,18 @@
       triageData.items.forEach((it) => { itemsById[it.canonical_id] = it; });
 
       return Object.values(decisions)
-        .filter((d) => d && d.action === "approve" && d.target_notebook && isAllowedAutoImportNotebook(d.target_notebook))
+        .filter((d) => d && d.action === "approve" && d.target_notebook)
         .map((d) => {
           const item = itemsById[d.canonical_id];
-          if (!item || item.status === "blocked_privacy" || item.policy_hint === "blocked") return null;
+          if (!canApproveEntry(item, d.target_notebook, d)) return null;
           return {
             canonical_id: d.canonical_id,
+            source_kind: item.source_kind || "youtube",
             title: item.title || d.canonical_id,
             url: item.url || "",
+            content_snippet: item.content_snippet || item.summary || "",
             target_notebook: d.target_notebook,
+            school_confirmed: d.school_confirmed === true,
             note: d.note || "",
           };
         })
@@ -637,28 +698,43 @@
       const approvedReady = getApprovedImportEntries().length;
       document.getElementById("chipMobileExport").textContent = `Notebook-Import (${approvedReady})`;
 
-      const totalCond = triageData ? (triageData.items || []).filter((i) => i.status === "conditional").length : 0;
-      const decidedCond = triageData
-        ? (triageData.items || []).filter((i) => i.status === "conditional" && decisions[i.canonical_id]).length
+      const reviewCount = triageData
+        ? (triageData.items || []).filter((i) => (i.status === "conditional" || i.status === "ask_school") && !(decisions[i.canonical_id] && decisions[i.canonical_id].action)).length
         : 0;
-      document.getElementById("progressPill").textContent = `Cond: ${decidedCond}/${totalCond}`;
+      document.getElementById("progressPill").textContent = `Offen: ${reviewCount}`;
     }
 
     function setDecision(cid, action, defaultNb) {
-      const existing = decisions[cid] || { canonical_id: cid, target_notebook: defaultNb || null, note: "" };
+      const item = triageData && (triageData.items || []).find((i) => i.canonical_id === cid);
+      const existing = decisions[cid] || { canonical_id: cid, action: null, target_notebook: defaultNb || null, note: "", school_confirmed: false };
       if (existing.action === action) {
-        delete decisions[cid];
+        existing.action = null;
+        if (!existing.note && !existing.school_confirmed) delete decisions[cid];
+        else decisions[cid] = existing;
       } else {
         const chosenNb = existing.target_notebook || defaultNb || null;
-        if (action === "approve" && isConditionalRefNotebook(chosenNb)) {
-          showToast("conditional_ref-Notebooks erlauben nur 'Ref Only' (kein Auto-Import).", true);
-          return;
+        if (action === "approve") {
+          const nb = getNotebookOption(chosenNb);
+          if (!nb) {
+            showToast("Bitte zuerst ein Ziel-Notebook auswählen.", true);
+            return;
+          }
+          if (nb.policy === "conditional_ref") {
+            showToast("Dieses Notebook ist auf 'conditional_ref' gestellt – bitte 'Ref Only' nutzen oder Policy im Tab 'Notebooks & Regeln' anpassen.", true);
+            return;
+          }
+          const needsConfirm = nb.policy === "ask_user" || (item && (item.status === "ask_school" || item.requires_confirmation === true));
+          if (needsConfirm && existing.school_confirmed !== true) {
+            showToast("Bitte zuerst die Bestätigungs-Checkbox (keine personenbezogenen Daten) anhaken.", true);
+            return;
+          }
         }
         decisions[cid] = {
           canonical_id: cid,
           action,
           target_notebook: chosenNb,
           note: existing.note || "",
+          school_confirmed: existing.school_confirmed === true,
         };
       }
       saveDraft();
@@ -666,16 +742,24 @@
     }
 
     function updateField(cid, field, value, defaultNb) {
-      const existing = decisions[cid] || { canonical_id: cid, action: null, target_notebook: defaultNb || null, note: "" };
-      existing[field] = value || null;
-      if (field === "target_notebook" && existing.action === "approve" && isConditionalRefNotebook(value)) {
-        existing.action = "ref_only";
-        showToast("Ziel ist conditional_ref → automatisch auf 'Ref Only' umgestellt.");
+      const existing = decisions[cid] || { canonical_id: cid, action: null, target_notebook: defaultNb || null, note: "", school_confirmed: false };
+      existing[field] = value;
+      if (field === "target_notebook") {
+        const nb = getNotebookOption(value);
+        if (existing.action === "approve" && nb && nb.policy === "conditional_ref") {
+          existing.action = "ref_only";
+          showToast("Ziel ist conditional_ref → automatisch auf 'Ref Only' umgestellt.");
+        } else if (existing.action === "approve" && nb && nb.policy === "ask_user" && existing.school_confirmed !== true) {
+          existing.action = null;
+          showToast("Bitte erst die Rückfrage-Bestätigung anhaken, dann '✓ Approve' tippen.");
+        }
       }
-      if (existing.action) {
-        decisions[cid] = existing;
-        saveDraft();
+      if (field === "school_confirmed" && value !== true && existing.action === "approve") {
+        const nb = getNotebookOption(existing.target_notebook);
+        if (nb && nb.policy === "ask_user") existing.action = null;
       }
+      decisions[cid] = existing;
+      saveDraft();
       render();
     }
 
@@ -683,13 +767,15 @@
       if (!triageData || !Array.isArray(triageData.items)) return;
       let added = 0;
       triageData.items.forEach((item) => {
-        if (item.status === "import" && item.suggested_notebook && isAllowedAutoImportNotebook(item.suggested_notebook)) {
-          if (!decisions[item.canonical_id]) {
+        const nb = getNotebookOption(item.suggested_notebook);
+        if (item.status === "import" && nb && nb.policy === "auto_import") {
+          if (!decisions[item.canonical_id] || !decisions[item.canonical_id].action) {
             decisions[item.canonical_id] = {
               canonical_id: item.canonical_id,
               action: "approve",
               target_notebook: item.suggested_notebook,
               note: "",
+              school_confirmed: false,
             };
             added += 1;
           }
@@ -736,139 +822,49 @@
           if (err && err.name === "AbortError") return;
         }
       }
-      await copyText(url, "URL in Zwischenablage kopiert (Teilen-Menü nicht verfügbar).");
+      await copyText(url, "URL in Zwischenablage kopiert.");
     }
 
-    function renderMobileExportView(container) {
-      const entries = getApprovedImportEntries();
-      if (!entries.length) {
-        const preImportCount = (triageData.items || []).filter(
-          (i) => i.status === "import" && i.suggested_notebook && isAllowedAutoImportNotebook(i.suggested_notebook)
-        ).length;
-        container.innerHTML = `
-          <div class="empty-state">
-            <div><strong>Noch keine Quellen mit „✓ Approve“ freigegeben.</strong></div>
-            <p class="reason" style="margin-top:0.5rem;">
-              Tippe zuerst unter <strong>Conditional</strong> oder <strong>Import</strong> auf <strong>✓ Approve</strong>, um hier kopierfertige URL-Listen pro Ziel-Notebook zu erhalten.
-            </p>
-            ${preImportCount > 0 ? `
-              <div style="margin-top:0.9rem;">
-                <button type="button" id="btnApproveAllPreImports" class="btn-ok-soft" style="width:100%;">
-                  Alle ${preImportCount} vor-triagierten „import“-Kandidaten übernehmen
-                </button>
-              </div>
-            ` : ""}
-          </div>
-        `;
-        const quickBtn = document.getElementById("btnApproveAllPreImports");
-        if (quickBtn) quickBtn.addEventListener("click", approveAllSuggestedImports);
-        return;
+    function ensureTriageSession() {
+      if (!triageData || !Array.isArray(triageData.items)) {
+        const today = new Date().toISOString().slice(0, 10);
+        triageData = {
+          schema_version: 1,
+          report_file: `triage_${today}.md`,
+          report_date: today,
+          notebook_options: getAllConfiguredNotebooks(),
+          items: [],
+        };
+        loadDraft();
       }
-
-      const grouped = new Map();
-      entries.forEach((e) => {
-        if (!grouped.has(e.target_notebook)) grouped.set(e.target_notebook, []);
-        grouped.get(e.target_notebook).push(e);
-      });
-
-      const sectionsHtml = Array.from(grouped.entries()).map(([nbId, list]) => {
-        const opt = getNotebookOption(nbId);
-        const nbTitle = opt ? opt.title : nbId;
-        const doneCount = list.filter((x) => Boolean(importedDone[x.canonical_id])).length;
-
-        const rowsHtml = list.map((entry) => {
-          const isDone = Boolean(importedDone[entry.canonical_id]);
-          return `
-            <div class="import-row ${isDone ? "is-done" : ""}">
-              <div>
-                <div class="card-title" style="font-size:0.93rem;">${esc(entry.title)}</div>
-                <div class="meta">${esc(entry.url || entry.canonical_id)}</div>
-              </div>
-              <div class="import-row-actions">
-                <button type="button" class="mini-btn btn-copy-url" data-url="${esc(entry.url)}" data-title="${esc(entry.title)}">
-                  URL kopieren
-                </button>
-                <button type="button" class="mini-btn btn-share-url" data-url="${esc(entry.url)}" data-title="${esc(entry.title)}">
-                  Teilen ↗
-                </button>
-                <button type="button" class="mini-btn btn-toggle-done ${isDone ? "done-active" : ""}" data-cid="${esc(entry.canonical_id)}">
-                  ${isDone ? "✓ Drin" : "Erledigt"}
-                </button>
-              </div>
-            </div>
-          `;
-        }).join("");
-
-        return `
-          <section class="nb-group">
-            <div class="nb-group-head">
-              <h2 class="nb-group-title">${esc(nbTitle)} (${doneCount}/${list.length})</h2>
-              <div class="nb-group-actions">
-                <button type="button" class="btn-ok-soft btn-copy-nb-urls" data-nb="${esc(nbId)}">
-                  Alle ${list.length} URLs kopieren
-                </button>
-                <a class="btn-accent-soft" href="https://notebooklm.google.com/" target="_blank" rel="noreferrer">
-                  NotebookLM öffnen ↗
-                </a>
-              </div>
-            </div>
-            ${rowsHtml}
-          </section>
-        `;
-      }).join("");
-
-      container.innerHTML = `
-        <div class="info-banner">
-          <strong>Direkt mobil importieren:</strong> Öffne das passende private Ziel-Notebook in NotebookLM (<em>Quelle hinzufügen → YouTube</em>) und füge die kopierten URLs ein. Danach unten <strong>„In Drive sichern / Teilen“</strong> tippen, damit dein PC den Status lokal nachzieht.
-        </div>
-        ${sectionsHtml}
-      `;
-
-      container.querySelectorAll(".btn-copy-nb-urls").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const nbId = btn.dataset.nb;
-          const list = grouped.get(nbId) || [];
-          const urls = list.map((x) => x.url).filter(Boolean).join("\n");
-          if (!urls) {
-            showToast("Keine URLs in dieser Gruppe vorhanden.", true);
-            return;
-          }
-          copyText(urls, `${list.length} URL(s) für das Ziel-Notebook kopiert.`);
-        });
-      });
-
-      container.querySelectorAll(".btn-copy-url").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const url = btn.dataset.url;
-          if (!url) {
-            showToast("Keine URL vorhanden.", true);
-            return;
-          }
-          copyText(url, `URL kopiert: ${btn.dataset.title}`);
-        });
-      });
-
-      container.querySelectorAll(".btn-share-url").forEach((btn) => {
-        btn.addEventListener("click", () => shareLink(btn.dataset.title, btn.dataset.url));
-      });
-
-      container.querySelectorAll(".btn-toggle-done").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const cid = btn.dataset.cid;
-          if (importedDone[cid]) delete importedDone[cid];
-          else importedDone[cid] = true;
-          saveDraft();
-          render();
-        });
-      });
     }
 
-    function filterItems(items) {
-      if (activeFilter === "conditional") return items.filter((i) => i.status === "conditional");
-      if (activeFilter === "import") return items.filter((i) => i.status === "import");
-      if (activeFilter === "open") return items.filter((i) => (i.status === "conditional" || i.status === "import") && !decisions[i.canonical_id]);
-      if (activeFilter === "decided") return items.filter((i) => Boolean(decisions[i.canonical_id]));
-      return items;
+    async function sha256HexBrowser(text) {
+      if (window.crypto && crypto.subtle) {
+        const data = new TextEncoder().encode(text);
+        const hashBuf = await crypto.subtle.digest("SHA-256", data);
+        return Array.from(new Uint8Array(hashBuf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+      }
+      let h = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        h ^= text.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return ("00000000" + (h >>> 0).toString(16)).repeat(8).slice(0, 64);
+    }
+
+    function scoreLocallyAgainstNotebooks(text) {
+      const nbs = getSelectableNotebooks();
+      const lower = String(text || "").toLowerCase();
+      const scored = [];
+      for (const nb of nbs) {
+        const excludes = nb.exclude_keywords || [];
+        if (excludes.some((ex) => ex && lower.includes(ex.toLowerCase()))) continue;
+        const hits = (nb.keywords || []).filter((kw) => kw && lower.includes(kw.toLowerCase()));
+        if (hits.length) scored.push({ nb, hits, score: hits.length });
+      }
+      scored.sort((a, b) => b.score - a.score);
+      return scored;
     }
 
     function extractYouTubeEntriesFromText(rawText) {
@@ -896,33 +892,361 @@
           if (!title || title.length < 3 || /^https?:\/\//i.test(title)) {
             title = "YouTube Video (" + vid + ")";
           }
+          const scored = scoreLocallyAgainstNotebooks(title);
+          const top = scored[0] || null;
           found.push({
             canonical_id: cid,
+            source_kind: "youtube",
             title,
             url,
-            status: "conditional",
-            suggested_notebook: null,
-            reason: "Mobil über '+ Links' eingefügt – bitte Ziel-Notebook wählen und entscheiden.",
-            policy_hint: "conditional_review",
+            status: top && top.nb.policy === "ask_user" ? "ask_school" : "conditional",
+            suggested_notebook: top ? top.nb.id : null,
+            summary: title,
+            reason: top
+              ? `Lokale Keyword-Treffer (${top.hits.join(", ")}) für ${top.nb.title}.`
+              : "Mobil eingefügt – bitte Ziel-Notebook wählen und entscheiden.",
+            matched_keywords: top ? top.hits : [],
+            policy_hint: top && top.nb.policy === "ask_user" ? "ask_user" : "conditional_review",
+            requires_confirmation: Boolean(top && top.nb.policy === "ask_user"),
           });
         }
       }
       return found;
     }
 
+    function renderMobileExportView(container) {
+      const entries = getApprovedImportEntries();
+      if (!entries.length) {
+        const preImportCount = (triageData && triageData.items ? triageData.items : []).filter((i) => {
+          const nb = getNotebookOption(i.suggested_notebook);
+          return i.status === "import" && nb && nb.policy === "auto_import";
+        }).length;
+        container.innerHTML = `
+          <div class="empty-state">
+            <div><strong>Noch keine Quellen mit „✓ Approve“ freigegeben.</strong></div>
+            <p class="reason" style="margin-top:0.5rem;">
+              Tippe unter <strong>Prüfen</strong> oder <strong>Import</strong> auf <strong>✓ Approve</strong>, um hier kopierfertige URLs &amp; Zitat-Blöcke pro Ziel-Notebook zu erhalten.
+            </p>
+            ${preImportCount > 0 ? `
+              <div style="margin-top:0.9rem;">
+                <button type="button" id="btnApproveAllPreImports" class="btn-ok-soft" style="width:100%;">
+                  Alle ${preImportCount} vor-triagierten „import“-Kandidaten übernehmen
+                </button>
+              </div>
+            ` : ""}
+          </div>
+        `;
+        const quickBtn = document.getElementById("btnApproveAllPreImports");
+        if (quickBtn) quickBtn.addEventListener("click", approveAllSuggestedImports);
+        return;
+      }
+
+      const grouped = new Map();
+      entries.forEach((e) => {
+        if (!grouped.has(e.target_notebook)) grouped.set(e.target_notebook, []);
+        grouped.get(e.target_notebook).push(e);
+      });
+
+      const sectionsHtml = Array.from(grouped.entries()).map(([nbId, list]) => {
+        const opt = getNotebookOption(nbId);
+        const nbTitle = opt ? opt.title : nbId;
+        const doneCount = list.filter((x) => Boolean(importedDone[x.canonical_id])).length;
+        const urlCount = list.filter((x) => Boolean(x.url)).length;
+
+        const rowsHtml = list.map((entry) => {
+          const isDone = Boolean(importedDone[entry.canonical_id]);
+          const isQuote = entry.source_kind === "quote" || !entry.url;
+          const copyBlock = [
+            entry.title,
+            entry.url ? ("Quelle: " + entry.url) : "",
+            "",
+            entry.content_snippet || "",
+          ].filter((l, idx) => idx !== 1 || Boolean(l)).join("\n").trim();
+
+          return `
+            <div class="import-row ${isDone ? "is-done" : ""}">
+              <div>
+                <div class="card-title" style="font-size:0.93rem;">${esc(entry.title)}</div>
+                <div class="meta">${esc(entry.url || entry.canonical_id)}</div>
+              </div>
+              <div class="import-row-actions">
+                ${isQuote ? `
+                  <button type="button" class="mini-btn btn-copy-block" data-block="${esc(copyBlock)}" data-title="${esc(entry.title)}">
+                    Textblock kopieren
+                  </button>
+                  <button type="button" class="mini-btn btn-share-url" data-url="${esc(entry.url)}" data-title="${esc(entry.title)}" ${entry.url ? "" : "disabled"}>
+                    Teilen ↗
+                  </button>
+                ` : `
+                  <button type="button" class="mini-btn btn-copy-url" data-url="${esc(entry.url)}" data-title="${esc(entry.title)}">
+                    URL kopieren
+                  </button>
+                  <button type="button" class="mini-btn btn-share-url" data-url="${esc(entry.url)}" data-title="${esc(entry.title)}">
+                    Teilen ↗
+                  </button>
+                `}
+                <button type="button" class="mini-btn btn-toggle-done ${isDone ? "done-active" : ""}" data-cid="${esc(entry.canonical_id)}">
+                  ${isDone ? "✓ Drin" : "Erledigt"}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <section class="nb-group">
+            <div class="nb-group-head">
+              <h2 class="nb-group-title">${esc(nbTitle)} (${doneCount}/${list.length})</h2>
+              <div class="nb-group-actions">
+                <button type="button" class="btn-ok-soft btn-copy-nb-urls" data-nb="${esc(nbId)}" ${urlCount ? "" : "disabled"}>
+                  Alle ${urlCount} URLs kopieren
+                </button>
+                <a class="btn-accent-soft" href="https://notebooklm.google.com/" target="_blank" rel="noreferrer">
+                  NotebookLM öffnen ↗
+                </a>
+              </div>
+            </div>
+            ${rowsHtml}
+          </section>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        <div class="info-banner">
+          <strong>Direkt mobil importieren:</strong> Öffne das Ziel-Notebook in NotebookLM (<em>YouTube / Webseite / Kopierter Text</em>) und füge die Einträge ein. Danach unten <strong>„In Drive sichern / Teilen“</strong> tippen.
+        </div>
+        ${sectionsHtml}
+      `;
+
+      container.querySelectorAll(".btn-copy-nb-urls").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const list = grouped.get(btn.dataset.nb) || [];
+          const urls = list.map((x) => x.url).filter(Boolean).join("\n");
+          if (urls) copyText(urls, `${list.filter((x) => x.url).length} URL(s) kopiert.`);
+        });
+      });
+      container.querySelectorAll(".btn-copy-url").forEach((btn) => {
+        btn.addEventListener("click", () => copyText(btn.dataset.url, `URL kopiert: ${btn.dataset.title}`));
+      });
+      container.querySelectorAll(".btn-copy-block").forEach((btn) => {
+        btn.addEventListener("click", () => copyText(btn.dataset.block, `Textblock kopiert: ${btn.dataset.title}`));
+      });
+      container.querySelectorAll(".btn-share-url").forEach((btn) => {
+        btn.addEventListener("click", () => shareLink(btn.dataset.title, btn.dataset.url));
+      });
+      container.querySelectorAll(".btn-toggle-done").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const cid = btn.dataset.cid;
+          if (importedDone[cid]) delete importedDone[cid];
+          else importedDone[cid] = true;
+          saveDraft();
+          render();
+        });
+      });
+    }
+
+    async function fetchNotebooksFromBridge(silent = false) {
+      const bridge = loadBridgeConfig();
+      if (!bridge.url || !bridge.token) {
+        if (!silent) showToast("Bitte zuerst unter '+ Quelle / Playlist' die Bridge-URL & Token speichern.", true);
+        return;
+      }
+      try {
+        if (!silent) showToast("Lade mobile_notebooks.json aus Google Drive...");
+        const sep = bridge.url.includes("?") ? "&" : "?";
+        const qs = new URLSearchParams({ action: "get_notebooks", token: bridge.token });
+        const resp = await fetch(bridge.url + sep + qs.toString(), {
+          method: "GET",
+          redirect: "follow",
+          credentials: "omit",
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok || !Array.isArray(data.notebooks)) {
+          throw new Error(data.error || ("HTTP " + resp.status));
+        }
+        editableNotebooks = data.notebooks.map(normalizeNotebookOption).filter(Boolean);
+        saveCachedNotebookOptions(editableNotebooks);
+        if (triageData) triageData.notebook_options = editableNotebooks;
+        render();
+        if (!silent) {
+          showToast(`Geladen: ${editableNotebooks.length} Notebooks` + (data.gemini_enabled ? " (Gemini KI-Auswertung aktiv)." : " (Regel-Modus aktiv)."));
+        }
+      } catch (err) {
+        if (!silent) showToast("Laden fehlgeschlagen: " + err.message, true);
+      }
+    }
+
+    function renderNotebooksEditorView(container) {
+      if (!editableNotebooks.length) {
+        editableNotebooks = getAllConfiguredNotebooks().map((n) => ({ ...n }));
+      }
+      const bridge = loadBridgeConfig();
+
+      const cardsHtml = editableNotebooks.map((nb, idx) => `
+        <article class="card" data-nb-idx="${idx}">
+          <div class="card-head">
+            <span class="badge b-policy">#${idx + 1} · ${esc(nb.policy)}</span>
+            <button type="button" class="btn-danger-soft btn-del-nb" data-idx="${idx}">Entfernen</button>
+          </div>
+          <div>
+            <label class="field-label">Notebook-Titel</label>
+            <input type="text" class="ed-title" data-idx="${idx}" value="${esc(nb.title)}" placeholder="z. B. [Privat / Thema] – Titel">
+          </div>
+          <div class="nb-group-actions">
+            <div>
+              <label class="field-label">Policy</label>
+              <select class="ed-policy" data-idx="${idx}">
+                <option value="auto_import" ${nb.policy === "auto_import" ? "selected" : ""}>auto_import (Privat)</option>
+                <option value="ask_user" ${nb.policy === "ask_user" ? "selected" : ""}>ask_user (Mit Rückfrage)</option>
+                <option value="conditional_ref" ${nb.policy === "conditional_ref" ? "selected" : ""}>conditional_ref (Nur Querverweis)</option>
+                <option value="blocked" ${nb.policy === "blocked" ? "selected" : ""}>blocked (Gesperrt)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Notebook-ID (optional)</label>
+              <input type="text" class="ed-id" data-idx="${idx}" value="${esc(nb.id)}" placeholder="leer = automatisch">
+            </div>
+          </div>
+          <div>
+            <label class="field-label">Auswahl-Keywords (kommagetrennt)</label>
+            <input type="text" class="ed-keywords" data-idx="${idx}" value="${esc((nb.keywords || []).join(", "))}" placeholder="z. B. kuh, kühe, weide, cow">
+          </div>
+          <div>
+            <label class="field-label">Ausschluss-Keywords (optional, kommagetrennt)</label>
+            <input type="text" class="ed-excludes" data-idx="${idx}" value="${esc((nb.exclude_keywords || []).join(", "))}" placeholder="z. B. smart home, iot">
+          </div>
+          <div>
+            <label class="field-label">Kurzbeschreibung / Scope (für KI-Auswertung)</label>
+            <input type="text" class="ed-scope" data-idx="${idx}" value="${esc(nb.scope_note || "")}" placeholder="Wofür ist dieses Notebook gedacht?">
+          </div>
+        </article>
+      `).join("");
+
+      container.innerHTML = `
+        <section class="card">
+          <h2 class="card-title">Gemini Notebooks &amp; Auswahlregeln (<code>mobile_notebooks.json</code>)</h2>
+          <p class="reason">
+            Ergänze hier beliebige Gemini Notebooks, passe Keywords oder die Policy (<code>auto_import</code> / <code>ask_user</code> / <code>conditional_ref</code> / <code>blocked</code>) an und speichere direkt nach Google Drive.
+          </p>
+          <div class="nb-group-actions">
+            <button type="button" id="btnLoadNotebooksDrive" class="btn-accent-soft" ${bridge.url && bridge.token ? "" : "disabled"}>
+              Aus Drive laden
+            </button>
+            <button type="button" id="btnAddNotebook" class="btn-ok-soft">
+              + Neues Notebook
+            </button>
+          </div>
+          <button type="button" id="btnSaveNotebooksDrive" class="cta-primary" style="width:100%;">
+            Notebooks &amp; Regeln in Drive speichern
+          </button>
+        </section>
+        ${cardsHtml || `<div class="empty-state">Noch keine Notebooks geladen – tippe auf <strong>Aus Drive laden</strong> oder <strong>+ Neues Notebook</strong>.</div>`}
+      `;
+
+      function syncInputsToState() {
+        container.querySelectorAll(".card[data-nb-idx]").forEach((card) => {
+          const idx = Number(card.dataset.nbIdx);
+          if (!editableNotebooks[idx]) return;
+          editableNotebooks[idx].title = card.querySelector(".ed-title").value.trim();
+          editableNotebooks[idx].policy = card.querySelector(".ed-policy").value;
+          editableNotebooks[idx].id = card.querySelector(".ed-id").value.trim();
+          editableNotebooks[idx].keywords = card.querySelector(".ed-keywords").value.split(",").map((s) => s.trim()).filter(Boolean);
+          editableNotebooks[idx].exclude_keywords = card.querySelector(".ed-excludes").value.split(",").map((s) => s.trim()).filter(Boolean);
+          editableNotebooks[idx].scope_note = card.querySelector(".ed-scope").value.trim();
+        });
+      }
+
+      document.getElementById("btnLoadNotebooksDrive").addEventListener("click", () => fetchNotebooksFromBridge(false));
+      document.getElementById("btnAddNotebook").addEventListener("click", () => {
+        syncInputsToState();
+        editableNotebooks.unshift({
+          id: "",
+          title: "",
+          policy: "auto_import",
+          allow_auto_import: true,
+          requires_confirmation: false,
+          allow_cross_ref: true,
+          keywords: [],
+          exclude_keywords: [],
+          scope_note: "",
+        });
+        render();
+      });
+      container.querySelectorAll(".btn-del-nb").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          syncInputsToState();
+          editableNotebooks.splice(Number(btn.dataset.idx), 1);
+          render();
+        });
+      });
+
+      document.getElementById("btnSaveNotebooksDrive").addEventListener("click", async () => {
+        syncInputsToState();
+        const cleaned = editableNotebooks
+          .filter((n) => n.title)
+          .map((n) => ({
+            id: n.id,
+            title: n.title,
+            policy: n.policy,
+            keywords: n.keywords,
+            exclude_keywords: n.exclude_keywords,
+            scope_note: n.scope_note,
+          }));
+        if (!cleaned.length) {
+          showToast("Mindestens ein Notebook mit Titel erforderlich.", true);
+          return;
+        }
+        const b = loadBridgeConfig();
+        if (b.url && b.token) {
+          try {
+            showToast("Speichere mobile_notebooks.json in Google Drive...");
+            const resp = await fetch(b.url, {
+              method: "POST",
+              redirect: "follow",
+              credentials: "omit",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({ token: b.token, action: "save_notebooks", notebooks: cleaned }),
+            });
+            const data = await resp.json();
+            if (!resp.ok || !data.ok) throw new Error(data.error || ("HTTP " + resp.status));
+            editableNotebooks = data.notebooks.map(normalizeNotebookOption).filter(Boolean);
+            saveCachedNotebookOptions(editableNotebooks);
+            if (triageData) triageData.notebook_options = editableNotebooks;
+            render();
+            showToast(`Gespeichert: ${editableNotebooks.length} Notebooks & Regeln in Google Drive aktualisiert!`);
+            return;
+          } catch (err) {
+            showToast("Speichern über Bridge fehlgeschlagen: " + err.message, true);
+            return;
+          }
+        }
+        // Offline-Fallback: Download mobile_notebooks.json
+        saveCachedNotebookOptions(cleaned);
+        const blob = new Blob([JSON.stringify({ schema_version: 1, notebooks: cleaned }, null, 2) + "\n"], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "mobile_notebooks.json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast("Offline gespeichert & mobile_notebooks.json heruntergeladen.");
+      });
+    }
+
     function renderPasteLinksView(container) {
-      const hasOpts = getNotebookOptions().length > 0;
       const bridge = loadBridgeConfig();
       const bridgeConfigured = Boolean(bridge.url && bridge.token);
 
       container.innerHTML = `
         <section class="card">
-          <h2 class="card-title">1. Ganze YouTube-Playlist direkt abrufen (Apps-Script-Bridge)</h2>
+          <h2 class="card-title">1. Ganze YouTube-Playlist abrufen</h2>
           <p class="reason">
-            Verarbeite eine komplette YouTube-Playlist direkt vom Handy (auch wenn der PC aus ist) über dein eigenes privates Google Apps Script.
+            Ruft eine komplette YouTube-Playlist über dein privates Apps Script ab, wertet sie anhand deiner Regeln (+ optional Gemini API) aus und lädt sie als Karten.
           </p>
           <div>
-            <label class="field-label" for="playlistInput">YouTube-Playlist-URL oder list=-ID (leer = Standard-Playlist im Script)</label>
+            <label class="field-label" for="playlistInput">YouTube-Playlist-URL oder list=-ID (leer = Standard-Playlist)</label>
             <input id="playlistInput" type="text" placeholder="https://www.youtube.com/playlist?list=..." value="${esc(bridge.playlist)}">
           </div>
           <button type="button" id="btnFetchPlaylist" class="btn-ok-soft" style="width:100%;">
@@ -935,7 +1259,7 @@
             </summary>
             <div style="display:grid;gap:0.55rem;margin-top:0.65rem;">
               <div>
-                <label class="field-label" for="bridgeUrlInput">Apps-Script Web-App-URL</label>
+                <label class="field-label" for="bridgeUrlInput">Apps-Script Web-App-URL (.../exec)</label>
                 <input id="bridgeUrlInput" type="text" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(bridge.url)}">
               </div>
               <div>
@@ -943,30 +1267,54 @@
                 <input id="bridgeTokenInput" type="text" placeholder="Dein eigenes Token aus den Skripteigenschaften" value="${esc(bridge.token)}">
               </div>
               <div class="nb-group-actions">
-                <button type="button" id="btnSaveBridge" class="btn-accent-soft">
-                  Bridge speichern
-                </button>
-                <button type="button" id="btnTestBridgeTab" class="btn-ok-soft">
-                  Direkt testen ↗
-                </button>
+                <button type="button" id="btnSaveBridge" class="btn-accent-soft">Bridge speichern</button>
+                <button type="button" id="btnTestBridgeTab" class="btn-ok-soft">Direkt testen ↗</button>
               </div>
             </div>
           </details>
         </section>
 
         <section class="card">
-          <h2 class="card-title">2. Einzelne YouTube-Links oder Text einfügen</h2>
+          <h2 class="card-title">2. Webseite als Komplett-Link auswerten</h2>
           <p class="reason">
-            Alternativ füge eine oder mehrere Video-URLs (eine pro Zeile, <code>Titel | URL</code> oder kopierten Text) ein. Alle 11-stelligen Video-IDs werden dedupliziert und als <strong>Conditional</strong>-Karten angelegt.
+            Ruft eine beliebige Webseite serverseitig über dein Apps Script ab, fasst den Inhalt zusammen und schlägt das passende Notebook vor.
           </p>
-          ${!hasOpts ? `
-            <div class="info-banner">
-              <strong>Tipp:</strong> Lade einmalig eine <code>mobile_triage_*.json</code> aus Google Drive (oder rufe oben die Playlist ab), damit deine privaten Ziel-Notebooks lokal auf diesem Gerät gemerkt werden.
-            </div>
-          ` : ""}
           <div>
-            <label class="field-label" for="pasteArea">Links / Text</label>
-            <textarea id="pasteArea" placeholder="https://www.youtube.com/watch?v=...\nhttps://youtu.be/...\nOptional: Mein Titel | https://youtu.be/..."></textarea>
+            <label class="field-label" for="webUrlInput">Webseiten-URL (https://...)</label>
+            <input id="webUrlInput" type="url" placeholder="https://beispiel.de/artikel">
+          </div>
+          <button type="button" id="btnAnalyzeWeb" class="btn-accent-soft" style="width:100%;">
+            Webseite abrufen &amp; auswerten
+          </button>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">3. Textausschnitt / Zitat auswerten</h2>
+          <p class="reason">
+            Füge ein Zitat, eine Notiz oder einen kurzen Textauszug ein — wird zusammengefasst, eingeordnet und als kopierfertiger Textblock bereitgestellt.
+          </p>
+          <div>
+            <label class="field-label" for="quoteTitleInput">Titel (optional)</label>
+            <input id="quoteTitleInput" type="text" placeholder="z. B. Methoden-Impuls aus Fachartikel">
+          </div>
+          <div>
+            <label class="field-label" for="quoteUrlInput">Quell-Link (optional)</label>
+            <input id="quoteUrlInput" type="url" placeholder="https://...">
+          </div>
+          <div>
+            <label class="field-label" for="quoteTextArea">Textausschnitt / Zitat</label>
+            <textarea id="quoteTextArea" placeholder="Kopierten Absatz oder Zitat hier einfügen..."></textarea>
+          </div>
+          <button type="button" id="btnAnalyzeQuote" class="btn-ok-soft" style="width:100%;">
+            Textausschnitt auswerten
+          </button>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">4. Einzelne YouTube-Links einfügen (Offline-Fallback)</h2>
+          <div>
+            <label class="field-label" for="pasteArea">YouTube-Links / Text</label>
+            <textarea id="pasteArea" placeholder="https://www.youtube.com/watch?v=...\nhttps://youtu.be/..."></textarea>
           </div>
           <div class="nb-group-actions">
             <button type="button" id="btnPasteClipboard" class="btn-accent-soft">Aus Zwischenablage</button>
@@ -981,9 +1329,9 @@
         const playlist = document.getElementById("playlistInput").value.trim();
         saveBridgeConfig({ url, token, playlist });
         if (url && !/\/exec(\?|$)/.test(url)) {
-          showToast("Hinweis: Web-App-URL sollte auf /exec enden (nicht /dev).", true);
+          showToast("Hinweis: Web-App-URL muss auf /exec enden (nicht /dev).", true);
         } else {
-          showToast("Playlist-Bridge lokal auf diesem Gerät gespeichert.");
+          showToast("Playlist-Bridge lokal gespeichert.");
         }
         render();
       });
@@ -1011,11 +1359,11 @@
           return;
         }
         if (!/\/exec(\?|$)/.test(url)) {
-          showToast("Ungültige Web-App-URL: muss auf /exec enden (aus Deploy -> Manage deployments kopieren).", true);
+          showToast("Ungültige Web-App-URL: muss auf /exec enden.", true);
           return;
         }
         saveBridgeConfig({ url, token, playlist });
-        showToast("Playlist wird über deine Google-Apps-Script-Bridge abgerufen...");
+        showToast("Playlist wird abgerufen & ausgewertet...");
         try {
           const qs = new URLSearchParams({ token });
           if (playlist) qs.set("playlist", playlist);
@@ -1027,26 +1375,125 @@
           });
           const rawText = await resp.text();
           let data;
-          try {
-            data = JSON.parse(rawText);
-          } catch (_) {
-            throw new Error("Antwort war kein JSON (prüfe Deploy -> Who has access: Anyone).");
-          }
+          try { data = JSON.parse(rawText); } catch (_) { throw new Error("Antwort war kein JSON."); }
           if (!resp.ok || data.error || !Array.isArray(data.items)) {
             throw new Error(data.error || ("HTTP " + resp.status));
           }
           triageData = data;
-          saveCachedNotebookOptions(data.notebook_options);
+          if (Array.isArray(data.notebook_options)) {
+            editableNotebooks = data.notebook_options.map(normalizeNotebookOption).filter(Boolean);
+            saveCachedNotebookOptions(editableNotebooks);
+          }
           loadDraft();
           activeFilter = "conditional";
-          document.querySelectorAll(".chip").forEach((c) => {
-            c.classList.toggle("active", c.dataset.filter === "conditional");
-          });
+          document.querySelectorAll(".chip").forEach((c) => c.classList.toggle("active", c.dataset.filter === "conditional"));
           render();
-          showToast(`Playlist geladen: ${data.items.length} Video(s) (${data.counts ? data.counts.conditional : 0} conditional, ${data.counts ? data.counts.import : 0} import).`);
+          showToast(`Playlist geladen: ${data.items.length} Videos` + (data.gemini_enabled ? " (mit Gemini-Zusammenfassung)." : "."));
         } catch (err) {
-          showToast("Playlist-Abruf fehlgeschlagen: " + err.message + " — Tipp: Unter 'Playlist-Bridge einrichten' auf 'Direkt testen ↗' tippen.", true);
+          showToast("Playlist-Abruf fehlgeschlagen: " + err.message, true);
         }
+      });
+
+      document.getElementById("btnAnalyzeWeb").addEventListener("click", async () => {
+        const webUrl = (document.getElementById("webUrlInput").value || "").trim();
+        const b = loadBridgeConfig();
+        if (!/^https?:\/\/\S+/i.test(webUrl)) {
+          showToast("Bitte eine gültige http(s)-Webseiten-URL eingeben.", true);
+          return;
+        }
+        if (!b.url || !b.token) {
+          showToast("Für den Webseiten-Abruf bitte oben zuerst die Apps-Script-Bridge konfigurieren.", true);
+          return;
+        }
+        showToast("Webseite wird abgerufen & ausgewertet...");
+        try {
+          const resp = await fetch(b.url, {
+            method: "POST",
+            redirect: "follow",
+            credentials: "omit",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ token: b.token, action: "analyze_url", url: webUrl }),
+          });
+          const data = await resp.json();
+          if (!resp.ok || !data.ok || !data.item) throw new Error(data.error || ("HTTP " + resp.status));
+          ensureTriageSession();
+          if (Array.isArray(data.notebook_options)) {
+            editableNotebooks = data.notebook_options.map(normalizeNotebookOption).filter(Boolean);
+            saveCachedNotebookOptions(editableNotebooks);
+            triageData.notebook_options = editableNotebooks;
+          }
+          triageData.items = triageData.items.filter((i) => i.canonical_id !== data.item.canonical_id);
+          triageData.items.unshift(data.item);
+          const nextTab = data.item.status === "import" ? "import" : (data.item.status === "blocked_privacy" ? "all" : "conditional");
+          activeFilter = nextTab;
+          document.querySelectorAll(".chip").forEach((c) => c.classList.toggle("active", c.dataset.filter === nextTab));
+          render();
+          showToast(`Webseite ausgewertet (${data.item.status})` + (data.gemini_used ? " mit Gemini." : "."));
+        } catch (err) {
+          showToast("Webseiten-Auswertung fehlgeschlagen: " + err.message, true);
+        }
+      });
+
+      document.getElementById("btnAnalyzeQuote").addEventListener("click", async () => {
+        const title = (document.getElementById("quoteTitleInput").value || "").trim();
+        const qUrl = (document.getElementById("quoteUrlInput").value || "").trim();
+        const qText = (document.getElementById("quoteTextArea").value || "").trim();
+        if (qText.length < 10) {
+          showToast("Bitte mindestens 10 Zeichen Zitat/Text eingeben.", true);
+          return;
+        }
+        const b = loadBridgeConfig();
+        let newItem = null;
+        if (b.url && b.token) {
+          showToast("Textausschnitt wird über Bridge ausgewertet...");
+          try {
+            const resp = await fetch(b.url, {
+              method: "POST",
+              redirect: "follow",
+              credentials: "omit",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({ token: b.token, action: "analyze_text", title, url: qUrl, text: qText }),
+            });
+            const data = await resp.json();
+            if (!resp.ok || !data.ok || !data.item) throw new Error(data.error || ("HTTP " + resp.status));
+            if (Array.isArray(data.notebook_options)) {
+              editableNotebooks = data.notebook_options.map(normalizeNotebookOption).filter(Boolean);
+              saveCachedNotebookOptions(editableNotebooks);
+            }
+            newItem = data.item;
+          } catch (err) {
+            showToast("Bridge-Fehler (" + err.message + ") – werte lokal offline aus.", true);
+          }
+        }
+        if (!newItem) {
+          const hex = await sha256HexBrowser(qText);
+          const scored = scoreLocallyAgainstNotebooks(title + "\n" + qText);
+          const top = scored[0] || null;
+          newItem = {
+            canonical_id: "manual:sha256:" + hex,
+            source_kind: "quote",
+            title: title || (qText.slice(0, 80) + (qText.length > 80 ? "…" : "")),
+            url: qUrl,
+            status: top && top.nb.policy === "ask_user" ? "ask_school" : "conditional",
+            suggested_notebook: top ? top.nb.id : null,
+            summary: qText.length > 260 ? (qText.slice(0, 257) + "…") : qText,
+            content_snippet: qText,
+            reason: top
+              ? `Lokale Keyword-Treffer (${top.hits.join(", ")}) für ${top.nb.title}.`
+              : "Offline-Zitat erfasst – bitte Ziel-Notebook wählen.",
+            matched_keywords: top ? top.hits : [],
+            policy_hint: top && top.nb.policy === "ask_user" ? "ask_user" : "conditional_review",
+            requires_confirmation: Boolean(top && top.nb.policy === "ask_user"),
+          };
+        }
+        ensureTriageSession();
+        triageData.items = triageData.items.filter((i) => i.canonical_id !== newItem.canonical_id);
+        triageData.items.unshift(newItem);
+        const nextTab = newItem.status === "import" ? "import" : (newItem.status === "blocked_privacy" ? "all" : "conditional");
+        activeFilter = nextTab;
+        document.querySelectorAll(".chip").forEach((c) => c.classList.toggle("active", c.dataset.filter === nextTab));
+        render();
+        showToast(`Textausschnitt ausgewertet (${newItem.status}).`);
       });
 
       document.getElementById("btnPasteClipboard").addEventListener("click", async () => {
@@ -1058,7 +1505,7 @@
             showToast("Text aus Zwischenablage eingefügt.");
           }
         } catch (_) {
-          showToast("Zwischenablage-Zugriff blockiert – bitte direkt ins Textfeld tippen & einfügen.", true);
+          showToast("Zwischenablage blockiert – bitte direkt ins Textfeld einfügen.", true);
         }
       });
 
@@ -1068,7 +1515,7 @@
         const parsed = extractYouTubeEntriesFromText(rawText);
         if (!parsed.length) {
           if (/[?&]list=([A-Za-z0-9_-]{10,64})/.test(rawText)) {
-            showToast("Das ist eine Playlist-URL! Bitte oben im Feld „1. Ganze YouTube-Playlist direkt abrufen“ einfügen.", true);
+            showToast("Das ist eine Playlist-URL – bitte oben in Abschnitt 1 einfügen!", true);
             const plInput = document.getElementById("playlistInput");
             if (plInput) plInput.value = rawText.trim();
             return;
@@ -1076,37 +1523,53 @@
           showToast("Keine gültigen 11-stelligen YouTube-Video-Links erkannt.", true);
           return;
         }
-        const today = new Date().toISOString().slice(0, 10);
-        if (!triageData || !Array.isArray(triageData.items)) {
-          triageData = {
-            schema_version: 1,
-            report_file: `triage_${today}.md`,
-            report_date: today,
-            notebook_options: loadCachedNotebookOptions(),
-            items: [],
-          };
-          loadDraft();
-        }
+        ensureTriageSession();
         const existingIds = new Set(triageData.items.map((i) => i.canonical_id));
         let added = 0;
-        let dupes = 0;
         parsed.forEach((entry) => {
-          if (existingIds.has(entry.canonical_id)) {
-            dupes += 1;
-          } else {
+          if (!existingIds.has(entry.canonical_id)) {
             triageData.items.unshift(entry);
             existingIds.add(entry.canonical_id);
             added += 1;
           }
         });
-
         activeFilter = "conditional";
-        document.querySelectorAll(".chip").forEach((c) => {
-          c.classList.toggle("active", c.dataset.filter === "conditional");
-        });
+        document.querySelectorAll(".chip").forEach((c) => c.classList.toggle("active", c.dataset.filter === "conditional"));
         render();
-        showToast(`${added} neue(r) Link(s) hinzugefügt` + (dupes ? ` (${dupes} Duplikat(e) übersprungen).` : "."));
+        showToast(`${added} neue(r) Link(s) hinzugefügt.`);
       });
+    }
+
+    function filterItems(items) {
+      if (activeFilter === "conditional") return items.filter((i) => i.status === "conditional" || i.status === "ask_school");
+      if (activeFilter === "import") return items.filter((i) => i.status === "import");
+      if (activeFilter === "decided") return items.filter((i) => Boolean(decisions[i.canonical_id] && decisions[i.canonical_id].action));
+      return items;
+    }
+
+    function buildGroupedSelectOptions(selectedNb) {
+      const opts = getSelectableNotebooks();
+      const autoList = opts.filter((o) => o.policy === "auto_import");
+      const askList = opts.filter((o) => o.policy === "ask_user");
+      const refList = opts.filter((o) => o.policy === "conditional_ref");
+
+      let html = `<option value="">— Ziel-Notebook wählen —</option>`;
+      if (autoList.length) {
+        html += `<optgroup label="Private Notebooks (direkte Freigabe)">` +
+          autoList.map((o) => `<option value="${esc(o.id)}" ${o.id === selectedNb ? "selected" : ""}>${esc(o.title)}</option>`).join("") +
+          `</optgroup>`;
+      }
+      if (askList.length) {
+        html += `<optgroup label="Schule / Methodik (mit Rückfrage)">` +
+          askList.map((o) => `<option value="${esc(o.id)}" ${o.id === selectedNb ? "selected" : ""}>${esc(o.title)} [Rückfrage]</option>`).join("") +
+          `</optgroup>`;
+      }
+      if (refList.length) {
+        html += `<optgroup label="Nur Querverweis (conditional_ref)">` +
+          refList.map((o) => `<option value="${esc(o.id)}" ${o.id === selectedNb ? "selected" : ""}>${esc(o.title)} [Nur Querverweis]</option>`).join("") +
+          `</optgroup>`;
+      }
+      return html;
     }
 
     function render() {
@@ -1117,11 +1580,14 @@
         renderPasteLinksView(container);
         return;
       }
-
+      if (activeFilter === "notebooks_cfg") {
+        renderNotebooksEditorView(container);
+        return;
+      }
       if (!triageData || !Array.isArray(triageData.items)) return;
 
       document.getElementById("reportSubtitle").textContent =
-        `${triageData.report_file || "Mobile-Queue"} · ${triageData.items.length} Einträge`;
+        `PWA v7 · ${triageData.report_file || "Mobile-Queue"} (${triageData.items.length} Einträge)`;
 
       if (activeFilter === "mobile_export") {
         renderMobileExportView(container);
@@ -1130,49 +1596,68 @@
 
       const filtered = filterItems(triageData.items);
       if (!filtered.length) {
-        container.innerHTML = `<div class="empty-state">Keine Einträge im Filter „${esc(activeFilter)}“.</div>`;
+        container.innerHTML = `<div class="empty-state">Keine Einträge in diesem Filter.</div>`;
         return;
       }
 
-      const nbOptions = getNotebookOptions();
       container.innerHTML = filtered.map((item) => {
         const cid = item.canonical_id;
         const dec = decisions[cid];
         const isBlocked = item.status === "blocked_privacy" || item.policy_hint === "blocked";
         const selectedNb = (dec && dec.target_notebook) || item.suggested_notebook || "";
-        const approveDisabled = isBlocked || isConditionalRefNotebook(selectedNb);
+        const selectedOpt = getNotebookOption(selectedNb);
+        const needsConfirm = !isBlocked && (
+          item.status === "ask_school" ||
+          item.requires_confirmation === true ||
+          (selectedOpt && selectedOpt.policy === "ask_user")
+        );
+        const isConfirmed = Boolean(dec && dec.school_confirmed === true);
+        const approveDisabled = isBlocked ||
+          (selectedOpt && selectedOpt.policy === "conditional_ref") ||
+          (needsConfirm && !isConfirmed);
 
         const cardClass = isBlocked
           ? "card is-blocked"
-          : (dec ? `card decided-${dec.action}` : "card");
+          : (dec && dec.action ? `card decided-${dec.action}` : (needsConfirm ? "card is-ask-school" : "card"));
 
         const titleHtml = item.url
           ? `<a href="${esc(item.url)}" target="_blank" rel="noreferrer">${esc(item.title)} ↗</a>`
           : esc(item.title);
 
-        const optionsHtml = [`<option value="">— Ziel-Notebook wählen —</option>`].concat(
-          nbOptions.map((o) => {
-            const tag = o.allow_auto_import === false ? " [Nur Querverweis]" : "";
-            return `<option value="${esc(o.id)}" ${o.id === selectedNb ? "selected" : ""}>${esc(o.title)}${tag}</option>`;
-          })
-        ).join("");
+        const kindLabel = item.source_kind === "webpage" ? "Webseite" : (item.source_kind === "quote" ? "Zitat" : "YouTube");
+        const kws = Array.isArray(item.matched_keywords) ? item.matched_keywords : [];
+        const summaryText = item.summary || item.content_snippet || "";
 
         return `
           <article class="${cardClass}" data-cid="${esc(cid)}">
             <div class="card-head">
-              <span class="badge b-${esc(item.status)}">${esc(item.status)}</span>
+              <div class="badge-group">
+                <span class="badge b-${esc(item.status)}">${esc(item.status)}</span>
+                <span class="badge b-kind">${esc(kindLabel)}</span>
+              </div>
               <span class="badge b-policy">${esc(item.policy_hint || "review")}</span>
             </div>
             <h2 class="card-title">${titleHtml}</h2>
             <div class="meta">${esc(cid)}</div>
-            <p class="reason">${esc(item.reason)}</p>
-            ${isBlocked ? `<div class="meta" style="color:#fca5a5;">Gesperrt durch Privacy-Gate (keine Aktion möglich).</div>` : `
+            ${summaryText && !isBlocked ? `<div class="summary-box">${esc(summaryText)}</div>` : ""}
+            <p class="reason"><strong>Einordnung:</strong> ${esc(item.reason)}</p>
+            ${kws.length && !isBlocked ? `<div class="kw-list">${kws.map((k) => `<span class="kw-pill">${esc(k)}</span>`).join("")}</div>` : ""}
+            ${isBlocked ? `<div class="meta" style="color:#fca5a5;">Gesperrt durch Gate 1 (keine Aktion möglich).</div>` : `
               <div>
                 <label class="field-label">Ziel-Notebook / Querverweis</label>
                 <select class="nb-select" data-cid="${esc(cid)}" data-default-nb="${esc(item.suggested_notebook || "")}">
-                  ${optionsHtml}
+                  ${buildGroupedSelectOptions(selectedNb)}
                 </select>
               </div>
+              ${needsConfirm ? `
+                <div class="ask-box">
+                  <div><strong>Rückfrage (Schule / Methodik):</strong> Handelt es sich um allgemeine Materialien, Methoden oder Tipps ohne Personenbezug?</div>
+                  <label class="ask-check">
+                    <input type="checkbox" class="confirm-school-cb" data-cid="${esc(cid)}" data-default-nb="${esc(selectedNb)}" ${isConfirmed ? "checked" : ""}>
+                    <span>Bestätigt: Keine personenbezogenen Daten oder Bewertungen enthalten (Freigabe für Import erlauben)</span>
+                  </label>
+                </div>
+              ` : ""}
               <div>
                 <label class="field-label">Kurze Notiz (optional)</label>
                 <input class="note-input" type="text" placeholder="z. B. Grund oder Hinweis"
@@ -1204,12 +1689,20 @@
           const card = btn.closest(".card");
           const sel = card ? card.querySelector(".nb-select") : null;
           const noteEl = card ? card.querySelector(".note-input") : null;
+          const cbEl = card ? card.querySelector(".confirm-school-cb") : null;
           const nbVal = sel ? sel.value : btn.dataset.defaultNb;
           if (!decisions[cid]) {
-            decisions[cid] = { canonical_id: cid, action: null, target_notebook: nbVal || null, note: noteEl ? noteEl.value : "" };
+            decisions[cid] = {
+              canonical_id: cid,
+              action: null,
+              target_notebook: nbVal || null,
+              note: noteEl ? noteEl.value : "",
+              school_confirmed: Boolean(cbEl && cbEl.checked),
+            };
           } else {
             decisions[cid].target_notebook = nbVal || null;
             decisions[cid].note = noteEl ? noteEl.value : "";
+            if (cbEl) decisions[cid].school_confirmed = Boolean(cbEl.checked);
           }
           setDecision(cid, btn.dataset.action, nbVal);
         });
@@ -1220,6 +1713,9 @@
       });
       container.querySelectorAll(".note-input").forEach((inp) => {
         inp.addEventListener("change", () => updateField(inp.dataset.cid, "note", inp.value, inp.dataset.defaultNb));
+      });
+      container.querySelectorAll(".confirm-school-cb").forEach((cb) => {
+        cb.addEventListener("change", () => updateField(cb.dataset.cid, "school_confirmed", Boolean(cb.checked), cb.dataset.defaultNb));
       });
     }
 
@@ -1233,7 +1729,7 @@
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast("mobile_decisions.json heruntergeladen → in Google Drive (Gemini-Notebook-Triage) speichern.");
+      showToast("mobile_decisions.json heruntergeladen → in Google Drive speichern.");
     }
 
     document.getElementById("fileInput").addEventListener("change", (ev) => {
@@ -1248,7 +1744,10 @@
             return;
           }
           triageData = parsed;
-          saveCachedNotebookOptions(parsed.notebook_options);
+          if (Array.isArray(parsed.notebook_options)) {
+            editableNotebooks = parsed.notebook_options.map(normalizeNotebookOption).filter(Boolean);
+            saveCachedNotebookOptions(editableNotebooks);
+          }
           loadDraft();
           render();
           showToast(`Geladen: ${parsed.report_file || file.name} (${parsed.items.length} Einträge)`);
@@ -1264,11 +1763,13 @@
         document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
         chip.classList.add("active");
         activeFilter = chip.dataset.filter;
+        if (activeFilter === "notebooks_cfg" && !editableNotebooks.length) {
+          fetchNotebooksFromBridge(true);
+        }
         render();
       });
     });
 
-    // iOS & Android: Wenn Apps-Script-Bridge konfiguriert -> direkt in Drive speichern, sonst Web Share / Download
     document.getElementById("btnSave").addEventListener("click", async () => {
       const decisionsArr = buildExportArray();
       const jsonText = JSON.stringify(decisionsArr, null, 2) + "\n";
@@ -1302,7 +1803,7 @@
             text: "Triage-Entscheidungen für Gemini Notebooks",
             files: [file],
           });
-          showToast("Geteilt! Zu Hause mit mobile-sync.cmd pull übernehmen.");
+          showToast("Geteilt!");
           return;
         } catch (err) {
           if (err && err.name === "AbortError") return;
