@@ -460,7 +460,7 @@
     <div class="topbar-row">
       <div>
         <h1>Notebook Mobile Triage</h1>
-        <div class="subtitle" id="reportSubtitle">GitHub Pages PWA v7 · 100 % lokal im Browser</div>
+        <div class="subtitle" id="reportSubtitle">GitHub Pages PWA v8 · 100 % lokal im Browser</div>
       </div>
       <span class="badge b-policy" id="progressPill">Offen: 0</span>
     </div>
@@ -492,6 +492,7 @@
       <strong>2-Stufen-Schutz:</strong> Sensible personenbezogene Daten &amp; Bewertungen sind hart blockiert. Allgemeine Schul-/Methodik-Materialien (`ask_user`) erfordern vor der Freigabe eine explizite Bestätigung.
     </div>
 
+    <div id="fetchWarning" class="ask-box" style="display:none;" role="alert"></div>
     <div id="toast" class="toast" role="status"></div>
     <section id="cardList" aria-live="polite">
       <div class="empty-state">
@@ -1054,9 +1055,10 @@
       try {
         if (!silent) showToast("Lade mobile_notebooks.json aus Google Drive...");
         const sep = bridge.url.includes("?") ? "&" : "?";
-        const qs = new URLSearchParams({ action: "get_notebooks", token: bridge.token });
+        const qs = new URLSearchParams({ action: "get_notebooks", token: bridge.token, _ts: String(Date.now()) });
         const resp = await fetch(bridge.url + sep + qs.toString(), {
           method: "GET",
+          cache: "no-store",
           redirect: "follow",
           credentials: "omit",
         });
@@ -1249,9 +1251,14 @@
             <label class="field-label" for="playlistInput">YouTube-Playlist-URL oder list=-ID (leer = Standard-Playlist)</label>
             <input id="playlistInput" type="text" placeholder="https://www.youtube.com/playlist?list=..." value="${esc(bridge.playlist)}">
           </div>
-          <button type="button" id="btnFetchPlaylist" class="btn-ok-soft" style="width:100%;">
-            ${bridgeConfigured ? "Playlist jetzt abrufen &amp; triagieren" : "Playlist abrufen (Bridge unten konfigurieren)"}
-          </button>
+          <div class="nb-group-actions">
+            <button type="button" id="btnFetchPlaylist" class="btn-ok-soft">
+              ${bridgeConfigured ? "Playlist abrufen" : "Abrufen (Bridge unten)"}
+            </button>
+            <button type="button" id="btnFetchPlaylistForce" class="btn-accent-soft">
+              Neu auswerten (alle)
+            </button>
+          </div>
 
           <details ${bridgeConfigured ? "" : "open"} style="margin-top:0.35rem;">
             <summary style="cursor:pointer;font-size:0.84rem;color:var(--accent);font-weight:700;">
@@ -1350,7 +1357,7 @@
         window.open(url + sep + qs.toString(), "_blank", "noopener,noreferrer");
       });
 
-      document.getElementById("btnFetchPlaylist").addEventListener("click", async () => {
+      async function runPlaylistFetch(forceRefresh) {
         const url = (document.getElementById("bridgeUrlInput").value || "").trim();
         const token = (document.getElementById("bridgeTokenInput").value || "").trim();
         const playlist = (document.getElementById("playlistInput").value || "").trim();
@@ -1363,13 +1370,15 @@
           return;
         }
         saveBridgeConfig({ url, token, playlist });
-        showToast("Playlist wird abgerufen & ausgewertet...");
+        showToast(forceRefresh ? "Playlist wird komplett neu ausgewertet (Duplikate ignoriert)..." : "Playlist wird abgerufen & ausgewertet...");
         try {
-          const qs = new URLSearchParams({ token });
+          const qs = new URLSearchParams({ token, _ts: String(Date.now()) });
           if (playlist) qs.set("playlist", playlist);
+          if (forceRefresh) qs.set("force", "1");
           const sep = url.includes("?") ? "&" : "?";
           const resp = await fetch(url + sep + qs.toString(), {
             method: "GET",
+            cache: "no-store",
             redirect: "follow",
             credentials: "omit",
           });
@@ -1385,14 +1394,26 @@
             saveCachedNotebookOptions(editableNotebooks);
           }
           loadDraft();
-          activeFilter = "conditional";
-          document.querySelectorAll(".chip").forEach((c) => c.classList.toggle("active", c.dataset.filter === "conditional"));
+          const hasReview = data.items.some((i) => i.status === "conditional" || i.status === "ask_school");
+          const hasImport = data.items.some((i) => i.status === "import");
+          const nextTab = hasReview ? "conditional" : (hasImport ? "import" : "all");
+          activeFilter = nextTab;
+          document.querySelectorAll(".chip").forEach((c) => c.classList.toggle("active", c.dataset.filter === nextTab));
           render();
-          showToast(`Playlist geladen: ${data.items.length} Videos` + (data.gemini_enabled ? " (mit Gemini-Zusammenfassung)." : "."));
+          const counts = data.counts || {};
+          const methodTag = data.fetch_method === "youtube_api" ? "YouTube API" : (data.fetch_method === "rss_15_limit" ? "RSS max. 15" : "Bridge");
+          const neuCount = (counts.conditional || 0) + (counts.ask_school || 0) + (counts.import || 0);
+          showToast(
+            `Geladen (${methodTag}): ${data.items.length} Videos · ${neuCount} neu · ${counts.skipped_duplicate || 0} bekannt` +
+            (data.gemini_enabled ? " · Gemini aktiv" : "")
+          );
         } catch (err) {
           showToast("Playlist-Abruf fehlgeschlagen: " + err.message, true);
         }
-      });
+      }
+
+      document.getElementById("btnFetchPlaylist").addEventListener("click", () => runPlaylistFetch(false));
+      document.getElementById("btnFetchPlaylistForce").addEventListener("click", () => runPlaylistFetch(true));
 
       document.getElementById("btnAnalyzeWeb").addEventListener("click", async () => {
         const webUrl = (document.getElementById("webUrlInput").value || "").trim();
@@ -1586,8 +1607,19 @@
       }
       if (!triageData || !Array.isArray(triageData.items)) return;
 
+      const warnEl = document.getElementById("fetchWarning");
+      if (warnEl) {
+        if (triageData && triageData.fetch_warning) {
+          warnEl.textContent = triageData.fetch_warning;
+          warnEl.style.display = "grid";
+        } else {
+          warnEl.textContent = "";
+          warnEl.style.display = "none";
+        }
+      }
+
       document.getElementById("reportSubtitle").textContent =
-        `PWA v7 · ${triageData.report_file || "Mobile-Queue"} (${triageData.items.length} Einträge)`;
+        `PWA v8 · ${triageData.report_file || "Mobile-Queue"} (${triageData.items.length} Einträge)`;
 
       if (activeFilter === "mobile_export") {
         renderMobileExportView(container);
