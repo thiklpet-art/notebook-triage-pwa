@@ -1,5 +1,5 @@
 // Service Worker: Network-First für aktuelle UI, Offline-Fallback über Cache (keine Nutzerdaten).
-const CACHE_NAME = "nb-mobile-triage-shell-v7";
+const CACHE_NAME = "nb-mobile-triage-shell-v8";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
