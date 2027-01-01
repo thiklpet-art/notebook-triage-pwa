@@ -121,11 +121,40 @@
     }
 
     main {
-      max-width: 760px;
+      max-width: 780px;
       margin: 0 auto;
       padding: 0.9rem 0.9rem calc(6.8rem + env(safe-area-inset-bottom));
       display: grid;
       gap: 0.9rem;
+    }
+    .topbar-inner {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    .card-grid {
+      display: grid;
+      gap: 0.9rem;
+      align-items: start;
+    }
+    .span-all { grid-column: 1 / -1; }
+    .audit-list {
+      display: grid;
+      gap: 0.45rem;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+    .audit-row {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem 0.65rem;
+      font-size: 0.8rem;
+      display: grid;
+      gap: 0.2rem;
+    }
+    @media (min-width: 960px) {
+      .topbar-inner, main, .bottom-inner { max-width: 1140px; }
+      .card-grid.two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     .info-banner {
@@ -457,35 +486,39 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="topbar-row">
-      <div>
-        <h1>Notebook Mobile Triage</h1>
-        <div class="subtitle" id="reportSubtitle">GitHub Pages PWA v8 · 100 % lokal im Browser</div>
+    <div class="topbar-inner">
+      <div class="topbar-row">
+        <div>
+          <h1>Notebook Triage</h1>
+          <div class="subtitle" id="reportSubtitle">Einheitliche PWA v9 (Mobil &amp; Desktop) · 100 % lokal im Browser</div>
+        </div>
+        <span class="badge b-policy" id="progressPill">Offen: 0</span>
       </div>
-      <span class="badge b-policy" id="progressPill">Offen: 0</span>
-    </div>
 
-    <div class="loader-bar">
-      <label class="file-btn">
-        <span>mobile_triage_*.json aus Drive öffnen</span>
-        <input id="fileInput" type="file" accept=".json,application/json">
-      </label>
-    </div>
+      <div class="loader-bar">
+        <label class="file-btn">
+          <span>mobile_triage_*.json aus Drive öffnen</span>
+          <input id="fileInput" type="file" accept=".json,application/json">
+        </label>
+      </div>
 
-    <nav class="filters" aria-label="Filter">
-      <button class="chip active" data-filter="conditional" type="button">Prüfen</button>
-      <button class="chip" data-filter="import" type="button">Import</button>
-      <button class="chip chip-import-ready" data-filter="mobile_export" id="chipMobileExport" type="button">Notebook-Import (0)</button>
-      <button class="chip" data-filter="paste_links" type="button">+ Quelle / Playlist</button>
-      <button class="chip" data-filter="notebooks_cfg" type="button">Notebooks &amp; Regeln</button>
-      <button class="chip" data-filter="decided" type="button">Entschieden</button>
-      <button class="chip" data-filter="all" type="button">Alle</button>
-    </nav>
+      <nav class="filters" aria-label="Filter">
+        <button class="chip active" data-filter="conditional" type="button">Prüfen</button>
+        <button class="chip" data-filter="import" type="button">Import</button>
+        <button class="chip chip-import-ready" data-filter="mobile_export" id="chipMobileExport" type="button">Notebook-Import (0)</button>
+        <button class="chip" data-filter="paste_links" type="button">+ Quelle / Playlist</button>
+        <button class="chip" data-filter="notebooks_cfg" type="button">Notebooks &amp; Regeln</button>
+        <button class="chip" data-filter="pc_sync" id="chipPcSync" type="button" style="display:none;">PC-Sync &amp; Archiv</button>
+        <button class="chip" data-filter="decided" type="button">Entschieden</button>
+        <button class="chip" data-filter="all" type="button">Alle</button>
+      </nav>
+    </div>
   </header>
 
   <main>
+    <!-- LOCAL_PC_BANNER -->
     <div class="info-banner">
-      <strong>Datenschutz-Architektur:</strong> Diese PWA auf GitHub Pages enthält <em>keinerlei</em> persönliche Daten oder Notebook-IDs. Deine Notebooks, Regeln und Entscheidungen liegen ausschließlich privat in deinem Google Drive.
+      <strong>Datenschutz-Architektur:</strong> Diese Oberfläche auf GitHub Pages enthält <em>keinerlei</em> persönliche Daten oder Notebook-IDs. Deine Notebooks, Regeln und Entscheidungen liegen ausschließlich privat in deinem Google Drive.
     </div>
 
     <div class="policy-banner">
@@ -494,7 +527,7 @@
 
     <div id="fetchWarning" class="ask-box" style="display:none;" role="alert"></div>
     <div id="toast" class="toast" role="status"></div>
-    <section id="cardList" aria-live="polite">
+    <section id="cardList" class="card-grid" aria-live="polite">
       <div class="empty-state">
         <div><strong>Bereit für die Triage unterwegs (iOS &amp; Android)</strong></div>
         <ol>
@@ -514,15 +547,25 @@
     </div>
   </footer>
 
+  <!-- LOCAL_PC_CONFIG -->
   <script>
     let triageData = null;
     let activeFilter = "conditional";
     let decisions = {};
     let importedDone = {};
     let editableNotebooks = [];
+    let localExportsCache = null;
+
+    const LOCAL_PC_CFG = (window.__LOCAL_PC_CONFIG__ && window.__LOCAL_PC_CONFIG__.isLocalPc) ? window.__LOCAL_PC_CONFIG__ : null;
+    const IS_LOCAL_PC = Boolean(LOCAL_PC_CFG || location.hostname === "127.0.0.1" || location.hostname === "localhost");
 
     const OPTIONS_STORAGE_KEY = "gh_pages_mobile_notebook_options_v3";
     const BRIDGE_STORAGE_KEY = "gh_pages_mobile_bridge_v1";
+
+    if (IS_LOCAL_PC) {
+      const pcChip = document.getElementById("chipPcSync");
+      if (pcChip) pcChip.style.display = "inline-flex";
+    }
 
     function esc(s) {
       return String(s ?? "")
@@ -543,12 +586,16 @@
         const raw = localStorage.getItem(BRIDGE_STORAGE_KEY);
         const parsed = raw ? JSON.parse(raw) : {};
         return {
-          url: typeof parsed.url === "string" ? parsed.url.trim() : "",
-          token: typeof parsed.token === "string" ? parsed.token.trim() : "",
-          playlist: typeof parsed.playlist === "string" ? parsed.playlist.trim() : "",
+          url: (typeof parsed.url === "string" && parsed.url.trim()) ? parsed.url.trim() : ((LOCAL_PC_CFG && LOCAL_PC_CFG.bridgeUrl) || ""),
+          token: (typeof parsed.token === "string" && parsed.token.trim()) ? parsed.token.trim() : ((LOCAL_PC_CFG && LOCAL_PC_CFG.bridgeToken) || ""),
+          playlist: (typeof parsed.playlist === "string" && parsed.playlist.trim()) ? parsed.playlist.trim() : ((LOCAL_PC_CFG && LOCAL_PC_CFG.playlistUrl) || ""),
         };
       } catch (_) {
-        return { url: "", token: "", playlist: "" };
+        return {
+          url: (LOCAL_PC_CFG && LOCAL_PC_CFG.bridgeUrl) || "",
+          token: (LOCAL_PC_CFG && LOCAL_PC_CFG.bridgeToken) || "",
+          playlist: (LOCAL_PC_CFG && LOCAL_PC_CFG.playlistUrl) || "",
+        };
       }
     }
 
@@ -1049,6 +1096,19 @@
     async function fetchNotebooksFromBridge(silent = false) {
       const bridge = loadBridgeConfig();
       if (!bridge.url || !bridge.token) {
+        if (IS_LOCAL_PC) {
+          try {
+            const localResp = await fetch("/api/notebooks", { cache: "no-store" });
+            const localData = await localResp.json();
+            if (localResp.ok && Array.isArray(localData.notebooks)) {
+              editableNotebooks = localData.notebooks.map(normalizeNotebookOption).filter(Boolean);
+              saveCachedNotebookOptions(editableNotebooks);
+              render();
+              if (!silent) showToast(`Lokal geladen: ${editableNotebooks.length} Notebooks.`);
+              return;
+            }
+          } catch (_) {}
+        }
         if (!silent) showToast("Bitte zuerst unter '+ Quelle / Playlist' die Bridge-URL & Token speichern.", true);
         return;
       }
@@ -1069,6 +1129,13 @@
         editableNotebooks = data.notebooks.map(normalizeNotebookOption).filter(Boolean);
         saveCachedNotebookOptions(editableNotebooks);
         if (triageData) triageData.notebook_options = editableNotebooks;
+        if (IS_LOCAL_PC) {
+          fetch("/api/notebooks", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ notebooks: editableNotebooks }),
+          }).catch(() => {});
+        }
         render();
         if (!silent) {
           showToast(`Geladen: ${editableNotebooks.length} Notebooks` + (data.gemini_enabled ? " (Gemini KI-Auswertung aktiv)." : " (Regel-Modus aktiv)."));
@@ -1125,13 +1192,13 @@
       `).join("");
 
       container.innerHTML = `
-        <section class="card">
+        <section class="card span-all">
           <h2 class="card-title">Gemini Notebooks &amp; Auswahlregeln (<code>mobile_notebooks.json</code>)</h2>
           <p class="reason">
-            Ergänze hier beliebige Gemini Notebooks, passe Keywords oder die Policy (<code>auto_import</code> / <code>ask_user</code> / <code>conditional_ref</code> / <code>blocked</code>) an und speichere direkt nach Google Drive.
+            Ergänze hier beliebige Gemini Notebooks, passe Keywords oder die Policy (<code>auto_import</code> / <code>ask_user</code> / <code>conditional_ref</code> / <code>blocked</code>) an und speichere direkt nach Google Drive${IS_LOCAL_PC ? " (inkl. lokalem PC-Abgleich)" : ""}.
           </p>
           <div class="nb-group-actions">
-            <button type="button" id="btnLoadNotebooksDrive" class="btn-accent-soft" ${bridge.url && bridge.token ? "" : "disabled"}>
+            <button type="button" id="btnLoadNotebooksDrive" class="btn-accent-soft" ${(bridge.url && bridge.token) || IS_LOCAL_PC ? "" : "disabled"}>
               Aus Drive laden
             </button>
             <button type="button" id="btnAddNotebook" class="btn-ok-soft">
@@ -1139,10 +1206,10 @@
             </button>
           </div>
           <button type="button" id="btnSaveNotebooksDrive" class="cta-primary" style="width:100%;">
-            Notebooks &amp; Regeln in Drive speichern
+            Notebooks &amp; Regeln ${IS_LOCAL_PC ? "in Drive &amp; lokal" : "in Drive"} speichern
           </button>
         </section>
-        ${cardsHtml || `<div class="empty-state">Noch keine Notebooks geladen – tippe auf <strong>Aus Drive laden</strong> oder <strong>+ Neues Notebook</strong>.</div>`}
+        ${cardsHtml || `<div class="empty-state span-all">Noch keine Notebooks geladen – tippe auf <strong>Aus Drive laden</strong> oder <strong>+ Neues Notebook</strong>.</div>`}
       `;
 
       function syncInputsToState() {
@@ -1214,8 +1281,19 @@
             editableNotebooks = data.notebooks.map(normalizeNotebookOption).filter(Boolean);
             saveCachedNotebookOptions(editableNotebooks);
             if (triageData) triageData.notebook_options = editableNotebooks;
+            let localNote = "";
+            if (IS_LOCAL_PC) {
+              try {
+                const locResp = await fetch("/api/notebooks", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ notebooks: editableNotebooks }),
+                });
+                if (locResp.ok) localNote = " + lokal am PC synchronisiert";
+              } catch (_) {}
+            }
             render();
-            showToast(`Gespeichert: ${editableNotebooks.length} Notebooks & Regeln in Google Drive aktualisiert!`);
+            showToast(`Gespeichert: ${editableNotebooks.length} Notebooks & Regeln in Google Drive${localNote}!`);
             return;
           } catch (err) {
             showToast("Speichern über Bridge fehlgeschlagen: " + err.message, true);
@@ -1597,12 +1675,18 @@
       updateFooter();
       const container = document.getElementById("cardList");
 
+      container.classList.toggle("two-col", ["conditional", "import", "decided", "all", "notebooks_cfg", "paste_links", "pc_sync"].includes(activeFilter));
+
       if (activeFilter === "paste_links") {
         renderPasteLinksView(container);
         return;
       }
       if (activeFilter === "notebooks_cfg") {
         renderNotebooksEditorView(container);
+        return;
+      }
+      if (activeFilter === "pc_sync" && IS_LOCAL_PC) {
+        renderLocalPcSyncView(container);
         return;
       }
       if (!triageData || !Array.isArray(triageData.items)) return;
@@ -1619,7 +1703,7 @@
       }
 
       document.getElementById("reportSubtitle").textContent =
-        `PWA v8 · ${triageData.report_file || "Mobile-Queue"} (${triageData.items.length} Einträge)`;
+        `PWA v9${IS_LOCAL_PC ? " (PC-Loopback)" : ""} · ${triageData.report_file || "Mobile-Queue"} (${triageData.items.length} Einträge)`;
 
       if (activeFilter === "mobile_export") {
         renderMobileExportView(container);
@@ -1628,7 +1712,7 @@
 
       const filtered = filterItems(triageData.items);
       if (!filtered.length) {
-        container.innerHTML = `<div class="empty-state">Keine Einträge in diesem Filter.</div>`;
+        container.innerHTML = `<div class="empty-state span-all">Keine Einträge in diesem Filter.</div>`;
         return;
       }
 
@@ -1751,6 +1835,142 @@
       });
     }
 
+    async function refreshLocalExports() {
+      if (!IS_LOCAL_PC) return;
+      try {
+        const resp = await fetch("/api/local-exports", { cache: "no-store" });
+        const data = await resp.json();
+        if (resp.ok && data.ok) {
+          localExportsCache = data;
+          if (activeFilter === "pc_sync") render();
+        }
+      } catch (_) {}
+    }
+
+    function renderLocalPcSyncView(container) {
+      const splits = (localExportsCache && localExportsCache.split_files) || [];
+      const audits = (localExportsCache && localExportsCache.recent_audit) || [];
+
+      const splitHtml = splits.length
+        ? splits.map((f) => `<div class="audit-row"><span class="meta">${esc(f.name)} (${Math.round((f.size || 0) / 1024 * 10) / 10} KB)</span></div>`).join("")
+        : `<div class="reason">Noch keine aufgeteilten Pakete unter <code>exports/split/</code>.</div>`;
+
+      const auditHtml = audits.length
+        ? audits.map((ev) => `
+            <div class="audit-row">
+              <div class="card-head">
+                <span class="badge b-policy">${esc(ev.action || "")}</span>
+                <span class="meta">${esc(ev.actor || "")} · ${esc(String(ev.timestamp || "").slice(0, 19))}</span>
+              </div>
+              <div class="meta">${esc(ev.canonical_id || "")}${ev.target_notebook ? (" → " + esc(ev.target_notebook)) : ""}</div>
+              <div class="reason">${esc(ev.reason || "")}</div>
+            </div>
+          `).join("")
+        : `<div class="reason">Noch keine Audit-Einträge geladen.</div>`;
+
+      container.innerHTML = `
+        <section class="card">
+          <h2 class="card-title">1. Google-Drive-Sync &amp; PC-Check</h2>
+          <p class="reason">
+            Holt offene Entscheidungen (<code>mobile_decisions.json</code>) und aktuelle Regeln (<code>mobile_notebooks.json</code>) aus Google Drive, prüft Gate 1 &amp; 2, protokolliert lokal und aktualisiert <code>exports/split/</code>.
+          </p>
+          <div class="nb-group-actions">
+            <button type="button" id="btnPcPullNow" class="btn-ok-soft">Drive-Sync jetzt ausführen</button>
+            <button type="button" id="btnPcPullDry" class="btn-accent-soft">Vorschau (Dry-Run)</button>
+          </div>
+          <div id="pcPullOutput" class="summary-box" style="display:none;"></div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">2. Lokale Offline-Notiz puffern</h2>
+          <p class="reason">Speichert eine Notiz oder Datei-Referenz nach Datenschutz-Check ausschließlich lokal auf diesem PC.</p>
+          <div>
+            <label class="field-label" for="pcManualTitle">Titel (Pflicht)</label>
+            <input id="pcManualTitle" type="text" placeholder="z. B. Lokale PDF-Notiz">
+          </div>
+          <div>
+            <label class="field-label" for="pcManualUrl">URL (optional)</label>
+            <input id="pcManualUrl" type="url" placeholder="https://...">
+          </div>
+          <div>
+            <label class="field-label" for="pcManualText">Notiz / Auszug</label>
+            <textarea id="pcManualText" placeholder="Kurznotiz..."></textarea>
+          </div>
+          <button type="button" id="btnPcAddManual" class="btn-accent-soft" style="width:100%;">Lokal puffern</button>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">3. Lokale Split-Exporte (<code>exports/split/</code>)</h2>
+          <div class="audit-list">${splitHtml}</div>
+          <button type="button" id="btnPcReloadArchive" class="mini-btn" style="width:100%;">Archiv-Ansicht aktualisieren</button>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">4. Letzte Audit-Einträge (Append-Only)</h2>
+          <div class="audit-list">${auditHtml}</div>
+        </section>
+      `;
+
+      async function runDrivePull(dryRun) {
+        const outEl = document.getElementById("pcPullOutput");
+        showToast(dryRun ? "Starte Drive-Sync Dry-Run..." : "Synchronisiere mit Google Drive...");
+        try {
+          const resp = await fetch("/api/drive-pull", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ dry_run: dryRun }),
+          });
+          const data = await resp.json();
+          if (!resp.ok || !data.ok) throw new Error(data.message || data.error || ("HTTP " + resp.status));
+          const r = data.result || {};
+          let summary = r.found
+            ? `[${dryRun ? "DRY-RUN" : "OK"}] Modus: ${r.mode}\nApprove: ${(r.apply_result && r.apply_result.approved || []).length} | Ref Only: ${(r.apply_result && r.apply_result.ref_only || []).length} | Skip: ${(r.apply_result && r.apply_result.skipped || []).length} | Duplikate: ${(r.apply_result && r.apply_result.skipped_duplicates || []).length}`
+            : (r.message || "Keine offene mobile_decisions.json in Google Drive gefunden.");
+          if (r.notebooks_sync && r.notebooks_sync.synced) {
+            summary += `\nRegeln synchronisiert: ${r.notebooks_sync.count} Notebooks`;
+          }
+          if (r.archived_as) summary += `\nArchiviert als: ${r.archived_as}`;
+          if (outEl) {
+            outEl.textContent = summary;
+            outEl.style.display = "block";
+          }
+          showToast(r.found ? "Drive-Sync abgeschlossen." : "Keine offenen Entscheidungen in Drive.");
+          refreshLocalExports();
+        } catch (err) {
+          showToast("Drive-Sync fehlgeschlagen: " + err.message, true);
+        }
+      }
+
+      document.getElementById("btnPcPullNow").addEventListener("click", () => runDrivePull(false));
+      document.getElementById("btnPcPullDry").addEventListener("click", () => runDrivePull(true));
+      document.getElementById("btnPcReloadArchive").addEventListener("click", () => refreshLocalExports());
+      document.getElementById("btnPcAddManual").addEventListener("click", async () => {
+        const title = (document.getElementById("pcManualTitle").value || "").trim();
+        const url = (document.getElementById("pcManualUrl").value || "").trim();
+        const text = (document.getElementById("pcManualText").value || "").trim();
+        if (!title) {
+          showToast("Bitte zuerst einen Titel angeben.", true);
+          return;
+        }
+        try {
+          const resp = await fetch("/api/manual", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ title, url: url || null, text, source_type: "manual_chat" }),
+          });
+          const data = await resp.json();
+          if (!resp.ok || !data.ok) throw new Error(data.message || data.error || ("HTTP " + resp.status));
+          document.getElementById("pcManualTitle").value = "";
+          document.getElementById("pcManualUrl").value = "";
+          document.getElementById("pcManualText").value = "";
+          showToast("Lokal gepuffert: " + (data.result && data.result.canonical_id ? data.result.canonical_id : "OK"));
+          refreshLocalExports();
+        } catch (err) {
+          showToast("Lokales Puffern blockiert/fehlgeschlagen: " + err.message, true);
+        }
+      });
+    }
+
     function downloadFallback(jsonText) {
       const blob = new Blob([jsonText], { type: "application/json;charset=utf-8" });
       const url = URL.createObjectURL(blob);
@@ -1797,6 +2017,9 @@
         activeFilter = chip.dataset.filter;
         if (activeFilter === "notebooks_cfg" && !editableNotebooks.length) {
           fetchNotebooksFromBridge(true);
+        }
+        if (activeFilter === "pc_sync" && IS_LOCAL_PC) {
+          refreshLocalExports();
         }
         render();
       });
